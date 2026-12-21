@@ -19,7 +19,7 @@ pub fn default_path() -> PathBuf {
 #[cfg(target_os = "android")]
 pub fn list() -> Vec<Location> {
     let mut out = vec![Location {
-        label: "Internal storage".into(),
+        label: "内部存储".into(),
         path: PathBuf::from("/storage/emulated/0"),
     }];
     // SD cards and USB drives show up as /storage/XXXX-XXXX.
@@ -31,7 +31,7 @@ pub fn list() -> Vec<Location> {
             .collect();
         extra.sort();
         out.extend(extra.into_iter().map(|path| Location {
-            label: format!("SD card / USB ({})", file_name(&path)),
+            label: format!("SD 卡 / USB({})", file_name(&path)),
             path,
         }));
     }
@@ -44,13 +44,13 @@ pub fn list() -> Vec<Location> {
         .map(|letter| PathBuf::from(format!("{letter}:\\")))
         .filter(|path| std::fs::metadata(path).is_ok())
         .map(|path| Location {
-            label: format!("Drive {}", path.display()),
+            label: format!("驱动器 {}", path.display()),
             path,
         })
         .collect();
     if let Some(home) = std::env::home_dir() {
         out.push(Location {
-            label: "Home folder".into(),
+            label: "主文件夹".into(),
             path: home,
         });
     }
@@ -65,7 +65,7 @@ pub fn list() -> Vec<Location> {
     }];
     if let Some(home) = std::env::home_dir() {
         out.push(Location {
-            label: "Home folder".into(),
+            label: "主文件夹".into(),
             path: home,
         });
     }
@@ -89,12 +89,12 @@ pub fn list() -> Vec<Location> {
     let mut out = Vec::new();
     if let Some(home) = std::env::home_dir() {
         out.push(Location {
-            label: "Home folder".into(),
+            label: "主文件夹".into(),
             path: home,
         });
     }
     out.push(Location {
-        label: "Root filesystem".into(),
+        label: "根文件系统".into(),
         path: PathBuf::from("/"),
     });
     // Other real disks: /proc/mounts entries backed by a block device.

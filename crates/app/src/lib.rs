@@ -91,14 +91,14 @@ pub fn export_scan(path: &Path, file: &Path) -> Result<(), String> {
     use freesize_core::{ScanOptions, ScanProgress, scan};
     freesize_core::access::enable_backup_privilege();
     let result = scan(path, &ScanOptions::default(), &ScanProgress::new())
-        .map_err(|e| format!("{}: {e}", path.display()))?;
-    let out = std::fs::File::create(file).map_err(|e| format!("{}: {e}", file.display()))?;
+        .map_err(|e| format!("{}:{e}", path.display()))?;
+    let out = std::fs::File::create(file).map_err(|e| format!("{}:{e}", file.display()))?;
     freesize_core::ncdu::export(
         &result.tree,
         freesize_agent::now(),
         std::io::BufWriter::new(out),
     )
-    .map_err(|e| format!("{}: {e}", file.display()))
+    .map_err(|e| format!("{}:{e}", file.display()))
 }
 
 /// Entry point called by Android's NativeActivity.
@@ -111,11 +111,11 @@ fn android_main(app: slint::android::AndroidApp) {
     // set up Slint; the manifest's configChanges and singleTask launch mode
     // make that rare, and returning lets the activity close cleanly.
     if let Err(err) = slint::android::init(app) {
-        android::log(&format!("could not start the Slint Android backend: {err}"));
+        android::log(&format!("无法启动 Slint Android 后端:{err}"));
         return;
     }
     if let Err(err) = run(None, false) {
-        android::log(&format!("app exited with an error: {err}"));
+        android::log(&format!("应用因错误退出:{err}"));
     }
 }
 

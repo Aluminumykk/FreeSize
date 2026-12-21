@@ -99,7 +99,7 @@ export struct CleanRow {
     /// the basket). Group rows: every copy is ticked.
     checkable: bool,
     checked: bool,
-    /// A short label beside the name ("Keep", "safe"); `warn` draws it,
+    /// A short label beside the name ("保留", "safe"); `warn` draws it,
     /// or a group's title, in the warning color.
     badge: string,
     warn: bool,
@@ -159,10 +159,10 @@ export struct JunkRow {
     ticked: bool,
     enabled: bool,
     open: bool,
-    /// Button text: tool rules get "Open settings", items "Show", a
+    /// Button text: tool rules get "打开设置", items "显示", a
     /// command its Run button; empty for none.
     action: string,
-    /// Tool rules: "Show command" or "Hide command"; empty for none.
+    /// Tool rules: "显示命令" or "隐藏命令"; empty for none.
     second: string,
     /// A warning beside the title ("Edge is open").
     badge: string,
@@ -339,7 +339,7 @@ component TreePane inherits Rectangle {
     in-out property <length> scroll-y;
     callback toggle(int);
     callback select(int);
-    /// Right-click on a folder: "Review this folder".
+    /// Right-click on a folder: "审查此文件夹".
     callback review(int);
     // Next to the sidebar the pane can be narrow: the names keep the room.
     property <bool> tight: root.compact || root.width < 400px;
@@ -371,7 +371,7 @@ component TreePane inherits Rectangle {
                 height: 100%;
                 Menu {
                     MenuItem {
-                        title: "Review this folder";
+                        title: "审查此文件夹";
                         activated => {
                             root.select(row.id);
                             root.review(row.id);
@@ -693,7 +693,7 @@ component MapView inherits Rectangle {
                 switch := HorizontalLayout {
                     padding: 3px;
                     spacing: 2px;
-                    for option[i] in ["Treemap", "Bubbles"]: choice := Rectangle {
+                    for option[i] in ["矩形树图", "气泡图"]: choice := Rectangle {
                         property <bool> on: (i == 1) == root.bubbles-view;
                         border-radius: 11px;
                         background: self.on ? Palette.accent-background : transparent;
@@ -771,14 +771,14 @@ component LargestPane inherits Rectangle {
                 }
 
                 Button {
-                    text: "Select all";
+                    text: "全选";
                     clicked => {
                         root.collect-all();
                     }
                 }
 
                 Button {
-                    text: "Show all";
+                    text: "显示全部";
                     clicked => {
                         root.clear-filter();
                     }
@@ -1002,14 +1002,14 @@ component CleanupPane inherits Rectangle {
                         }
 
                         Button {
-                            text: "Put back";
+                            text: "放回";
                             clicked => {
                                 root.action("restore " + row.action);
                             }
                         }
 
                         Button {
-                            text: "Empty";
+                            text: "清空";
                             clicked => {
                                 root.action("empty " + row.action);
                             }
@@ -1106,7 +1106,7 @@ component PhotoTile inherits Rectangle {
         }
 
         if !root.photo.has-image: Text {
-            text: "No preview";
+            text: "无预览";
             font-size: 11px;
             color: Theme.dim;
         }
@@ -1186,7 +1186,7 @@ component CleanupView inherits Rectangle {
     in property <[CleanRow]> rows;
     /// Similar photos, shown instead of `rows` when there are any.
     in property <[PhotoSet]> photo-sets;
-    /// Type choices, "Every type" first; empty for none.
+    /// Type choices, "所有类型" first; empty for none.
     in property <[string]> filters;
     in-out property <int> filter-index;
     /// The "select all" button's label; empty for none.
@@ -1228,7 +1228,7 @@ component CleanupView inherits Rectangle {
             if root.page == "": VerticalLayout {
                 spacing: 8px;
                 Text {
-                    text: "Clean up";
+                    text: "清理";
                     font-size: 18px;
                     font-weight: 600;
                 }
@@ -1311,8 +1311,8 @@ component CleanupView inherits Rectangle {
                         if section.has-page: VerticalLayout {
                             alignment: center;
                             Button {
-                                text: "Review";
-                                primary: section.action == "" || section.action == "Search again";
+                                text: "审查";
+                                primary: section.action == "" || section.action == "重新搜索";
                                 clicked => {
                                     root.open(section.key);
                                 }
@@ -1328,7 +1328,7 @@ component CleanupView inherits Rectangle {
                 HorizontalLayout {
                     spacing: 8px;
                     Button {
-                        text: "‹ All";
+                        text: "‹ 全部";
                         clicked => {
                             root.back();
                         }
@@ -1362,7 +1362,7 @@ component CleanupView inherits Rectangle {
                 if root.filters.length > 0: HorizontalLayout {
                     spacing: 8px;
                     Text {
-                        text: "Show";
+                        text: "显示";
                         vertical-alignment: center;
                     }
 
@@ -1385,7 +1385,7 @@ component CleanupView inherits Rectangle {
                         }
                     }
                     if root.pick-label != "": Button {
-                        text: "Unselect all";
+                        text: "取消全选";
                         enabled: root.any-picked;
                         clicked => {
                             root.pick-none();
@@ -1644,14 +1644,14 @@ component CleanupView inherits Rectangle {
                                 vertical-alignment: center;
                             }
                             Button {
-                                text: "Put back";
+                                text: "放回";
                                 clicked => {
                                     root.action("restore " + row.action);
                                 }
                             }
 
                             Button {
-                                text: "Empty";
+                                text: "清空";
                                 clicked => {
                                     root.action("empty " + row.action);
                                 }
@@ -1707,7 +1707,7 @@ component QuarantinePane inherits Rectangle {
             padding-top: 12px + root.top-inset;
             spacing: 10px;
             Button {
-                text: "‹ Back";
+                text: "‹ 返回";
                 clicked => {
                     root.back();
                 }
@@ -1747,7 +1747,7 @@ component QuarantinePane inherits Rectangle {
                     padding: 10px;
                     spacing: 8px;
                     Text {
-                        text: root.picked != "" ? root.picked : "Tick items to choose some, or act on all of them.";
+                        text: root.picked != "" ? root.picked : "勾选项目可选择部分,或对其全部进行操作。";
                         horizontal-stretch: 1;
                         vertical-alignment: center;
                         font-size: 12px;
@@ -1757,7 +1757,7 @@ component QuarantinePane inherits Rectangle {
                     }
 
                     Button {
-                        text: root.picked != "" ? "Put back" : "Put back all";
+                        text: root.picked != "" ? "放回" : "全部放回";
                         primary: true;
                         enabled: !root.busy;
                         clicked => {
@@ -1766,7 +1766,7 @@ component QuarantinePane inherits Rectangle {
                     }
 
                     Button {
-                        text: root.picked != "" ? "Delete for good…" : "Empty all…";
+                        text: root.picked != "" ? "彻底删除…" : "全部清空…";
                         enabled: !root.busy;
                         clicked => {
                             root.delete-chosen();
@@ -1873,19 +1873,19 @@ component QuarantinePane inherits Rectangle {
                                     spacing: 6px;
                                     alignment: start;
                                     if row.can-open: Button {
-                                        text: "Open";
+                                        text: "打开";
                                         clicked => {
                                             root.open(row.id);
                                         }
                                     }
                                     if row.kind == 1: Button {
-                                        text: "Put back";
+                                        text: "放回";
                                         clicked => {
                                             root.restore(row.id);
                                         }
                                     }
                                     if row.kind == 1: Button {
-                                        text: "Delete…";
+                                        text: "删除…";
                                         clicked => {
                                             root.delete(row.id);
                                         }
@@ -1899,7 +1899,7 @@ component QuarantinePane inherits Rectangle {
                                 if row.can-open: VerticalLayout {
                                     alignment: center;
                                     Button {
-                                        text: "Open";
+                                        text: "打开";
                                         clicked => {
                                             root.open(row.id);
                                         }
@@ -1908,7 +1908,7 @@ component QuarantinePane inherits Rectangle {
                                 if root.can-reveal: VerticalLayout {
                                     alignment: center;
                                     Button {
-                                        text: "Show in folder";
+                                        text: "在文件夹中显示";
                                         clicked => {
                                             root.reveal(row.id);
                                         }
@@ -1917,7 +1917,7 @@ component QuarantinePane inherits Rectangle {
                                 if row.kind == 1: VerticalLayout {
                                     alignment: center;
                                     Button {
-                                        text: "Put back";
+                                        text: "放回";
                                         clicked => {
                                             root.restore(row.id);
                                         }
@@ -1926,7 +1926,7 @@ component QuarantinePane inherits Rectangle {
                                 if row.kind == 1: VerticalLayout {
                                     alignment: center;
                                     Button {
-                                        text: "Delete for good…";
+                                        text: "彻底删除…";
                                         clicked => {
                                             root.delete(row.id);
                                         }
@@ -2038,7 +2038,7 @@ component JunkPane inherits Rectangle {
             padding-top: 12px + root.top-inset;
             spacing: 8px;
             Text {
-                text: root.stage == 1 ? "Cleaning" : root.stage == 2 ? "Cleaned" : "Clean junk";
+                text: root.stage == 1 ? "清理中" : root.stage == 2 ? "已清理" : "清理垃圾";
                 font-size: 18px;
                 font-weight: 600;
                 horizontal-stretch: 1;
@@ -2046,14 +2046,14 @@ component JunkPane inherits Rectangle {
             }
 
             if root.stage == 0: Button {
-                text: "Look again";
+                text: "重新扫描";
                 enabled: !root.busy;
                 clicked => {
                     root.again();
                 }
             }
             Button {
-                text: "Close";
+                text: "关闭";
                 clicked => {
                     root.close();
                 }
@@ -2079,7 +2079,7 @@ component JunkPane inherits Rectangle {
                             alignment: center;
                             spacing: 4px;
                             Text {
-                                text: root.busy && root.headline == "" ? "Looking…" : root.headline;
+                                text: root.busy && root.headline == "" ? "扫描中…" : root.headline;
                                 font-size: root.compact ? 22px : 26px;
                                 font-weight: 700;
                                 wrap: word-wrap;
@@ -2093,7 +2093,7 @@ component JunkPane inherits Rectangle {
                             }
 
                             Text {
-                                text: "Ticked caches and temporary files are deleted; \"check first\" rules go to the quarantine, where Put back returns them. Nothing happens until you confirm.";
+                                text: "勾选的缓存和临时文件将被删除;标记为“先检查”的项目会进入隔离区,可用“放回”找回。确认之前不会发生任何变化。";
                                 font-size: 11px;
                                 color: Theme.dim;
                                 wrap: word-wrap;
@@ -2368,12 +2368,12 @@ component JunkPane inherits Rectangle {
                                         VerticalLayout {
                                             alignment: center;
                                             Button {
-                                                text: "Copy";
+                                                text: "复制";
                                                 clicked => {
                                                     shown.select-all();
                                                     shown.copy();
                                                     shown.clear-selection();
-                                                    self.text = "Copied";
+                                                    self.text = "已复制";
                                                 }
                                             }
                                         }
@@ -2433,7 +2433,7 @@ component JunkPane inherits Rectangle {
                     padding-right: 16px;
                     spacing: 8px;
                     Text {
-                        text: root.stage == 1 ? (root.stopping ? "Stopping after this one…" : "Cleaning…") : root.result-title;
+                        text: root.stage == 1 ? (root.stopping ? "完成此项后停止…" : "清理中…") : root.result-title;
                         font-size: root.compact ? 22px : 26px;
                         font-weight: 700;
                         wrap: word-wrap;
@@ -2469,20 +2469,20 @@ component JunkPane inherits Rectangle {
                 spacing: 8px;
                 alignment: end;
                 if root.stage == 1: Button {
-                    text: root.stopping ? "Stopping…" : "Stop";
+                    text: root.stopping ? "停止中…" : "停止";
                     enabled: !root.stopping;
                     clicked => {
                         root.stop();
                     }
                 }
                 if root.stage == 2 && root.has-quarantined: Button {
-                    text: "Open the quarantine";
+                    text: "打开隔离区";
                     clicked => {
                         root.open-quarantine();
                     }
                 }
                 if root.stage == 2: Button {
-                    text: "Done";
+                    text: "完成";
                     primary: true;
                     clicked => {
                         root.done();
@@ -2521,14 +2521,14 @@ component ChangesPane inherits VerticalLayout {
         HorizontalLayout {
             spacing: 8px;
             Text {
-                text: "Size over time";
+                text: "大小随时间变化";
                 font-size: 15px;
                 font-weight: 600;
                 vertical-alignment: center;
             }
 
             Text {
-                text: root.hovered != "" ? root.hovered : root.compact ? "Tap a point to compare" : "Click a point to compare with that scan";
+                text: root.hovered != "" ? root.hovered : root.compact ? "点按一个点进行对比" : "点击一个点与该次扫描对比";
                 font-size: 12px;
                 color: Theme.dim;
                 horizontal-stretch: 1;
@@ -2639,7 +2639,7 @@ component ChangesPane inherits VerticalLayout {
         padding-bottom: 0;
         spacing: 8px;
         Text {
-            text: "Compared with the scan from";
+            text: "与以下扫描对比:";
             vertical-alignment: center;
             color: Theme.dim;
         }
@@ -2717,7 +2717,7 @@ component TypesPane inherits Rectangle {
             padding: 6px;
             alignment: start;
             Segmented {
-                options: ["Types", "Age", "Size"];
+                options: ["类型", "年龄", "大小"];
                 current <=> root.view;
                 changed => {
                     root.view-changed();
@@ -3283,7 +3283,7 @@ component HomePane inherits Rectangle {
                                 }
 
                                 if row.open-key != "": Text {
-                                    text: "Open ›";
+                                    text: "打开 ›";
                                     font-size: 12px;
                                     color: Palette.accent-background;
                                     vertical-alignment: center;
@@ -3380,7 +3380,7 @@ component HomePane inherits Rectangle {
                                 }
 
                                 Button {
-                                    text: "Save";
+                                    text: "保存";
                                     enabled: words.text != row.detail;
                                     clicked => {
                                         root.text-setting(row.key, words.text);
@@ -3442,7 +3442,7 @@ component ScanningPane inherits Rectangle {
         HorizontalLayout {
             alignment: center;
             Button {
-                text: "Cancel";
+                text: "取消";
                 clicked => {
                     root.cancel();
                 }
@@ -3636,7 +3636,7 @@ export component AppWindow inherits Window {
     in property <[JunkRow]> junk-rows;
     in property <string> junk-summary;
     in property <bool> junk-busy;
-    in property <string> junk-clean-label: "Clean";
+    in property <string> junk-clean-label: "清理";
     in property <bool> junk-can-clean;
     in property <int> junk-stage;
     in property <string> junk-headline;
@@ -3673,7 +3673,7 @@ export component AppWindow inherits Window {
     in property <bool> can-reveal;
     in property <bool> can-open;
     in property <bool> can-browse;
-    in property <string> delete-label: "Move to Trash";
+    in property <string> delete-label: "移到回收站";
     in property <bool> needs-permission;
     in property <bool> confirm-open;
     in property <string> confirm-text;
@@ -3891,14 +3891,14 @@ export component AppWindow inherits Window {
                     padding-top: 8px + root.safe-area-insets.top;
                     spacing: 6px;
                     if root.has-tree && !root.scanning: Button {
-                        text: "Drives";
+                        text: "驱动器";
                         clicked => {
                             root.show-locations();
                         }
                     }
                     LineEdit {
                         text <=> root.path;
-                        placeholder-text: "Folder to scan";
+                        placeholder-text: "要扫描的文件夹";
                         horizontal-stretch: 1;
                         enabled: !root.scanning;
                         accepted(text) => {
@@ -3907,14 +3907,14 @@ export component AppWindow inherits Window {
                     }
 
                     if root.can-browse: Button {
-                        text: "Browse…";
+                        text: "浏览…";
                         enabled: !root.scanning;
                         clicked => {
                             root.browse();
                         }
                     }
                     Button {
-                        text: root.scanning ? "Cancel" : "Scan";
+                        text: root.scanning ? "取消" : "扫描";
                         primary: !root.scanning;
                         clicked => {
                             if (root.scanning) {
@@ -3954,14 +3954,14 @@ export component AppWindow inherits Window {
                     padding: 10px;
                     spacing: 10px;
                     Text {
-                        text: "FreeSize needs “All files access” to see everything on your storage.";
+                        text: "FreeSize 需要“所有文件访问权限”才能查看存储上的全部内容。";
                         wrap: word-wrap;
                         vertical-alignment: center;
                         horizontal-stretch: 1;
                     }
 
                     Button {
-                        text: "Grant access";
+                        text: "授予访问权限";
                         primary: true;
                         clicked => {
                             root.grant-permission();
@@ -3987,14 +3987,14 @@ export component AppWindow inherits Window {
                 }
 
                 if root.in-scan && root.has-tree: Button {
-                    text: "Export";
+                    text: "导出";
                     clicked => {
                         root.export();
                     }
                 }
                 if root.in-scan && root.has-tree: ComboBox {
                     width: 150px;
-                    model: ["Size on disk", "File size"];
+                    model: ["磁盘占用", "文件大小"];
                     current-index: 0;
                     selected => {
                         root.size-on-disk = self.current-index == 0;
@@ -4085,7 +4085,7 @@ export component AppWindow inherits Window {
                     TabWidget {
                         current-index <=> root.wide-tab;
                         Tab {
-                            title: "Map";
+                            title: "分布图";
                             MapView {
                                 rects: root.map-rects;
                                 bubbles: root.bubbles;
@@ -4107,7 +4107,7 @@ export component AppWindow inherits Window {
                         }
 
                         Tab {
-                            title: "Largest files";
+                            title: "最大的文件";
                             LargestPane {
                                 files: root.largest-files;
                                 selected-id: root.selected-id;
@@ -4125,7 +4125,7 @@ export component AppWindow inherits Window {
                         }
 
                         Tab {
-                            title: "File types";
+                            title: "文件类型";
                             TypesPane {
                                 types: root.file-types;
                                 view <=> root.types-view;
@@ -4139,7 +4139,7 @@ export component AppWindow inherits Window {
                         }
 
                         Tab {
-                            title: "Clean up";
+                            title: "清理";
                             CleanupView {
                                 sections: root.cleanup-sections;
                                 summary: root.cleanup-summary;
@@ -4193,7 +4193,7 @@ export component AppWindow inherits Window {
                         }
 
                         Tab {
-                            title: "Changes";
+                            title: "变化";
                             ChangesPane {
                                 scans: root.change-scans;
                                 scan-index <=> root.change-scan-index;
@@ -4224,7 +4224,7 @@ export component AppWindow inherits Window {
                 vertical-stretch: 1;
                 current-index <=> root.compact-tab;
                 Tab {
-                    title: "Folders";
+                    title: "文件夹";
                     TreePane {
                         rows: root.tree-rows;
                         selected-id: root.selected-id;
@@ -4244,7 +4244,7 @@ export component AppWindow inherits Window {
                 }
 
                 Tab {
-                    title: "Map";
+                    title: "分布图";
                     VerticalLayout {
                         Breadcrumb {
                             crumbs: root.crumbs;
@@ -4276,7 +4276,7 @@ export component AppWindow inherits Window {
                 }
 
                 Tab {
-                    title: "Largest";
+                    title: "最大";
                     LargestPane {
                         files: root.largest-files;
                         selected-id: root.selected-id;
@@ -4294,7 +4294,7 @@ export component AppWindow inherits Window {
                 }
 
                 Tab {
-                    title: "Types";
+                    title: "类型";
                     TypesPane {
                         types: root.file-types;
                         view <=> root.types-view;
@@ -4308,7 +4308,7 @@ export component AppWindow inherits Window {
                 }
 
                 Tab {
-                    title: "Clean up";
+                    title: "清理";
                     CleanupView {
                         sections: root.cleanup-sections;
                         summary: root.cleanup-summary;
@@ -4362,7 +4362,7 @@ export component AppWindow inherits Window {
                 }
 
                 Tab {
-                    title: "Changes";
+                    title: "变化";
                     ChangesPane {
                         scans: root.change-scans;
                         scan-index <=> root.change-scan-index;
@@ -4397,21 +4397,21 @@ export component AppWindow inherits Window {
                     padding-right: 8px;
                     spacing: 8px;
                     Text {
-                        text: root.basket-count > 0 ? "Selected to remove: " + root.basket-summary : "Moved: " + root.put-back-label;
+                        text: root.basket-count > 0 ? "待移除:" + root.basket-summary : "已移动:" + root.put-back-label;
                         vertical-alignment: center;
                         horizontal-stretch: 1;
                         overflow: elide;
                     }
 
                     if root.basket-count > 0: Button {
-                        text: "Review selection…";
+                        text: "审查所选内容…";
                         primary: true;
                         clicked => {
                             root.basket-review();
                         }
                     }
                     if root.basket-count == 0: Button {
-                        text: "Put back";
+                        text: "放回";
                         clicked => {
                             root.put-back();
                         }
@@ -4444,7 +4444,7 @@ export component AppWindow inherits Window {
                     }
 
                     Button {
-                        text: "Up";
+                        text: "上级";
                         enabled: root.can-go-up;
                         clicked => {
                             root.go-up();
@@ -4453,27 +4453,27 @@ export component AppWindow inherits Window {
 
                     // A phone can't open a folder: Review takes its place.
                     if !root.compact || !root.can-review: Button {
-                        text: "Open";
+                        text: "打开";
                         enabled: root.can-open;
                         clicked => {
                             root.open-selected();
                         }
                     }
                     if root.can-review: Button {
-                        text: "Review";
+                        text: "审查";
                         clicked => {
                             root.review-folder(root.selected-id);
                         }
                     }
 
                     if root.can-reveal && !root.compact: Button {
-                        text: "Show in folder";
+                        text: "在文件夹中显示";
                         clicked => {
                             root.reveal-selected();
                         }
                     }
                     Button {
-                        text: root.in-basket ? "Selected" : "Select";
+                        text: root.in-basket ? "已选" : "选择";
                         enabled: root.can-delete || root.in-basket;
                         clicked => {
                             root.collect();
@@ -4481,7 +4481,7 @@ export component AppWindow inherits Window {
                     }
 
                     Button {
-                        text: "Delete";
+                        text: "删除";
                         enabled: root.can-delete;
                         clicked => {
                             root.delete-requested();
@@ -4624,28 +4624,28 @@ export component AppWindow inherits Window {
                     spacing: 8px;
                     alignment: end;
                     Button {
-                        text: "Cancel";
+                        text: "取消";
                         clicked => {
                             root.conflict-chosen(-1);
                         }
                     }
 
                     Button {
-                        text: "Skip";
+                        text: "跳过";
                         clicked => {
                             root.conflict-chosen(2);
                         }
                     }
 
                     Button {
-                        text: "Replace";
+                        text: "替换";
                         clicked => {
                             root.conflict-chosen(1);
                         }
                     }
 
                     Button {
-                        text: "Keep both";
+                        text: "保留两者";
                         primary: true;
                         clicked => {
                             root.conflict-chosen(0);
@@ -4679,7 +4679,7 @@ export component AppWindow inherits Window {
                     alignment: end;
                     spacing: 8px;
                     Button {
-                        text: "Cancel";
+                        text: "取消";
                         clicked => {
                             root.delete-cancelled();
                         }
@@ -4723,13 +4723,13 @@ export component AppWindow inherits Window {
                 padding-bottom: 18px + (root.compact ? root.safe-area-insets.bottom : 0px);
                 spacing: 8px;
                 Text {
-                    text: "Selected to remove";
+                    text: "待移除";
                     font-size: 18px;
                     font-weight: 600;
                 }
 
                 Text {
-                    text: root.basket-count > 0 ? root.basket-summary + ". Look them over: Keep takes one off the list. Nothing is deleted until you confirm, and then it goes to the quarantine, where Put back returns it." : "Nothing is selected.";
+                    text: root.basket-count > 0 ? root.basket-summary + ". 请仔细核对:“保留”会将其中一项移出列表。确认之前不会删除任何内容;确认后项目进入隔离区,可用“放回”找回。" : "没有选中任何内容。";
                     color: Theme.dim;
                     wrap: word-wrap;
                 }
@@ -4762,7 +4762,7 @@ export component AppWindow inherits Window {
                             }
 
                             Button {
-                                text: "Keep";
+                                text: "保留";
                                 clicked => {
                                     root.basket-remove(row.id);
                                 }
@@ -4773,7 +4773,7 @@ export component AppWindow inherits Window {
                 if root.move-targets.length > 0: VerticalLayout {
                     spacing: 6px;
                     Text {
-                        text: "Move everything to:";
+                        text: "全部移动到:";
                         font-weight: 600;
                     }
 
@@ -4784,7 +4784,7 @@ export component AppWindow inherits Window {
                         }
                     }
                     Button {
-                        text: "Cancel";
+                        text: "取消";
                         clicked => {
                             root.basket-close();
                         }
@@ -4794,7 +4794,7 @@ export component AppWindow inherits Window {
                     spacing: 6px;
                     padding-top: 6px;
                     Button {
-                        text: "Delete all…";
+                        text: "全部删除…";
                         primary: true;
                         enabled: root.basket-count > 0;
                         clicked => {
@@ -4803,7 +4803,7 @@ export component AppWindow inherits Window {
                     }
 
                     Button {
-                        text: "Move all…";
+                        text: "全部移动…";
                         enabled: root.basket-count > 0;
                         clicked => {
                             root.basket-move-all();
@@ -4811,13 +4811,13 @@ export component AppWindow inherits Window {
                     }
 
                     if root.put-back-label != "": Button {
-                        text: "Put back: " + root.put-back-label;
+                        text: "放回:" + root.put-back-label;
                         clicked => {
                             root.put-back();
                         }
                     }
                     Button {
-                        text: "Clear the selection";
+                        text: "清除选择";
                         enabled: root.basket-count > 0;
                         clicked => {
                             root.basket-clear();
@@ -4825,7 +4825,7 @@ export component AppWindow inherits Window {
                     }
 
                     Button {
-                        text: "Close";
+                        text: "关闭";
                         clicked => {
                             root.basket-close();
                         }
@@ -4938,26 +4938,26 @@ export component AppWindow inherits Window {
                 padding-bottom: 18px + (root.compact ? root.safe-area-insets.bottom : 0px);
                 spacing: 10px;
                 Text {
-                    text: "Connect to a FreeSize Hub";
+                    text: "连接到 FreeSize Hub";
                     font-size: 18px;
                     font-weight: 600;
                 }
 
                 Text {
-                    text: "In the Hub's dashboard, choose Pair a device. Paste the link it shows, or type the Hub's address and the code.";
+                    text: "在 Hub 的控制面板中选择“配对设备”。粘贴它显示的链接,或输入 Hub 的地址和配对码。";
                     font-size: 13px;
                     wrap: word-wrap;
                 }
 
                 LineEdit {
                     text <=> root.hub-link;
-                    placeholder-text: "Pairing link, or the Hub's address";
+                    placeholder-text: "配对链接,或 Hub 的地址";
                     enabled: !root.hub-busy && root.hub-confirm-fingerprint == "";
                 }
 
                 LineEdit {
                     text <=> root.hub-code;
-                    placeholder-text: "Code, when typing the address";
+                    placeholder-text: "输入地址时所需的配对码";
                     enabled: !root.hub-busy && root.hub-confirm-fingerprint == "";
                 }
 
@@ -4969,7 +4969,7 @@ export component AppWindow inherits Window {
                         padding: 10px;
                         spacing: 4px;
                         Text {
-                            text: "This Hub's key is";
+                            text: "此 Hub 的密钥是";
                             font-size: 13px;
                         }
 
@@ -4980,7 +4980,7 @@ export component AppWindow inherits Window {
                         }
 
                         Text {
-                            text: "Check it matches the dashboard (Settings → This Hub) before connecting.";
+                            text: "连接前请确认它与控制面板(设置 → 此 Hub)一致。";
                             font-size: 13px;
                             wrap: word-wrap;
                         }
@@ -4998,14 +4998,14 @@ export component AppWindow inherits Window {
                     alignment: end;
                     spacing: 8px;
                     Button {
-                        text: "Cancel";
+                        text: "取消";
                         clicked => {
                             root.hub-connect-cancel();
                         }
                     }
 
                     Button {
-                        text: root.hub-confirm-fingerprint != "" ? "It matches, connect" : "Connect";
+                        text: root.hub-confirm-fingerprint != "" ? "一致,连接" : "连接";
                         primary: true;
                         enabled: !root.hub-busy;
                         clicked => {
@@ -5067,14 +5067,14 @@ export component AppWindow inherits Window {
                 }
 
                 Text {
-                    text: "Nothing happens unless you approve. A grant lets the same person do the same kind of thing again without asking, until it runs out.";
+                    text: "未经批准不会发生任何变化。批准授权后,同一来源在有效期内可再次执行同类操作而无需询问。";
                     font-size: 12px;
                     color: Theme.dim;
                     wrap: word-wrap;
                 }
 
                 Button {
-                    text: "Approve once";
+                    text: "批准一次";
                     primary: true;
                     clicked => {
                         root.approval-answer(0);
@@ -5082,21 +5082,21 @@ export component AppWindow inherits Window {
                 }
 
                 for minutes in root.approval-minutes: Button {
-                    text: "Approve for " + minutes + " minutes";
+                    text: "批准 " + minutes + " 分钟";
                     clicked => {
                         root.approval-answer(minutes);
                     }
                 }
 
                 Button {
-                    text: "Deny";
+                    text: "拒绝";
                     clicked => {
                         root.approval-answer(-1);
                     }
                 }
 
                 Button {
-                    text: "Not now";
+                    text: "暂不";
                     clicked => {
                         root.approval-later();
                     }

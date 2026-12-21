@@ -106,9 +106,9 @@ const RULES: &[Rule] = &[
         how: "apps make them again; close them first",
     },
     Rule {
-        name: "Caches",
+        name: "缓存",
         sibling: &[],
-        parent: Some("Library"),
+        parent: Some("资源库"),
         what: "app caches",
         how: "apps make them again; close them first",
     },
@@ -734,7 +734,7 @@ pub fn default_spot_rules() -> Vec<SpotRule> {
                     "Edge" => "Edge cache",
                     _ => "Brave cache",
                 };
-                for cache in ["Cache", "Code Cache", "GPUCache"] {
+                for cache in ["缓存", "Code Cache", "GPUCache"] {
                     add(
                         local.join(dir).join("*").join(cache),
                         what,
@@ -767,7 +767,7 @@ pub fn default_spot_rules() -> Vec<SpotRule> {
         if let Some(home) = env("HOME") {
             add(
                 home.join(".Trash"),
-                "Trash",
+                "回收站",
                 "empty it in Finder",
                 Safety::Safe,
             );
@@ -805,20 +805,20 @@ pub fn default_spot_rules() -> Vec<SpotRule> {
         add(
             PathBuf::from("/Library/Updates"),
             "Downloaded macOS updates",
-            "System Settings → General → Software Update",
+            "系统设置 → 通用 → 软件更新",
             Safety::UseTool,
         );
     } else if cfg!(target_os = "linux") && !cfg!(target_os = "android") {
         if let Some(home) = env("HOME") {
             add(
                 home.join(".cache/thumbnails"),
-                "Thumbnail cache",
+                "缩略图缓存",
                 "file managers make it again",
                 Safety::Safe,
             );
             add(
                 home.join(".local/share/Trash"),
-                "Trash",
+                "回收站",
                 "empty it in the file manager",
                 Safety::Safe,
             );

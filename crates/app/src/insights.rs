@@ -7,7 +7,7 @@ use crate::apps::AppUsage;
 const DAY: u64 = 24 * 60 * 60;
 /// Apps not opened for this long count as unused.
 pub const UNUSED_AFTER: u64 = 90 * DAY;
-/// Apps installed more recently than this aren't called "never opened" yet.
+/// Apps installed more recently than this aren't called "从未打开" yet.
 const GRACE: u64 = 14 * DAY;
 /// Smaller caches aren't worth clearing by hand.
 const CACHE_WORTH_LISTING: u64 = 10 * 1024 * 1024;
@@ -40,7 +40,7 @@ const STORES: &[(&str, &str)] = &[
     ("dev.imranr.obtainium", "Obtainium"),
     ("com.huawei.appmarket", "AppGallery"),
     ("com.xiaomi.mipicks", "GetApps"),
-    ("com.heytap.market", "App Market"),
+    ("com.heytap.market", "应用商店"),
 ];
 
 impl Source {
@@ -70,14 +70,14 @@ impl Source {
         matches!(self, Source::Play | Source::Store(_))
     }
 
-    /// Short form for tags: "Play Store", "Downloaded file".
+    /// Short form for tags: "Play Store", "下载的文件".
     pub fn tag(self) -> &'static str {
         match self {
             Source::Play => "Play Store",
             Source::Store(name) => name,
-            Source::Downloaded => "Downloaded file",
-            Source::Preinstalled => "Preinstalled",
-            Source::Unknown => "Unknown source",
+            Source::Downloaded => "下载的文件",
+            Source::Preinstalled => "预装",
+            Source::Unknown => "未知来源",
         }
     }
 }
@@ -138,14 +138,14 @@ impl View {
 
     pub fn title(self) -> &'static str {
         match self {
-            View::All => "All apps",
-            View::Unused => "Not opened in 3 months",
-            View::NeverOpened => "Never opened",
-            View::NotFromStore => "Not from an app store",
-            View::Media => "Files saved by apps",
-            View::Cache => "Biggest caches",
-            View::Growing => "Growing fast",
-            View::Removed => "Removed apps",
+            View::All => "全部应用",
+            View::Unused => "3 个月未打开",
+            View::NeverOpened => "从未打开",
+            View::NotFromStore => "非应用商店安装",
+            View::Media => "应用保存的文件",
+            View::Cache => "最大的缓存",
+            View::Growing => "增长迅速",
+            View::Removed => "已移除的应用",
         }
     }
 
@@ -218,7 +218,7 @@ pub fn tip(package: &str) -> Option<&'static str> {
              are already backed up."
         }
         "com.google.android.apps.maps" => {
-            "Offline maps can take several GB: Maps → your profile picture → Offline maps."
+            "离线地图可能占用数 GB:地图 → 你的头像 → 离线地图。"
         }
         _ => return None,
     })
@@ -227,33 +227,33 @@ pub fn tip(package: &str) -> Option<&'static str> {
 /// The developer-declared category, if any.
 pub fn category(id: i32) -> Option<&'static str> {
     Some(match id {
-        0 => "Game",
-        1 => "Audio",
-        2 => "Video",
-        3 => "Photos and images",
-        4 => "Social",
-        5 => "News",
-        6 => "Maps",
-        7 => "Productivity",
-        8 => "Accessibility",
+        0 => "游戏",
+        1 => "音频",
+        2 => "视频",
+        3 => "照片与图片",
+        4 => "社交",
+        5 => "新闻",
+        6 => "地图",
+        7 => "效率办公",
+        8 => "无障碍",
         _ => return None,
     })
 }
 
-/// "today", "3 days ago", "5 months ago".
+/// "今天", "3 days ago", "5 months ago".
 pub fn ago(now: u64, then: u64) -> String {
     let days = now.saturating_sub(then) / DAY;
     match days {
-        0 => "today".into(),
-        1 => "yesterday".into(),
-        2..=13 => format!("{days} days ago"),
-        14..=59 => format!("{} weeks ago", days / 7),
-        60..=729 => format!("{} months ago", days / 30),
-        _ => format!("{} years ago", days / 365),
+        0 => "今天".into(),
+        1 => "昨天".into(),
+        2..=13 => format!("{days} 天前"),
+        14..=59 => format!("{} 周前", days / 7),
+        60..=729 => format!("{} 个月前", days / 30),
+        _ => format!("{} 年前", days / 365),
     }
 }
 
-/// "12 Mar 2026" (UTC).
+/// "2026年3月12日" (UTC).
 pub fn date(secs: u64) -> String {
     // Days since 1970-01-01 to a civil date (Howard Hinnant's algorithm).
     let z = (secs / DAY) as i64 + 719_468;
@@ -266,19 +266,19 @@ pub fn date(secs: u64) -> String {
     let month = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = yoe + era * 400 + i64::from(month <= 2);
     const MONTHS: [&str; 12] = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月",
     ];
-    format!("{day} {} {year}", MONTHS[(month - 1) as usize])
+    format!("{year}年{}{day}日", MONTHS[(month - 1) as usize])
 }
 
 /// "2 h 10 min", "35 min".
 pub fn duration(secs: u64) -> String {
     let minutes = secs / 60;
     match minutes {
-        0 => "under a minute".into(),
-        1..=59 => format!("{minutes} min"),
-        _ if minutes.is_multiple_of(60) => format!("{} h", minutes / 60),
-        _ => format!("{} h {} min", minutes / 60, minutes % 60),
+        0 => "不到一分钟".into(),
+        1..=59 => format!("{minutes} 分钟"),
+        _ if minutes.is_multiple_of(60) => format!("{} 小时", minutes / 60),
+        _ => format!("{} 小时 {} 分钟", minutes / 60, minutes % 60),
     }
 }
 
@@ -291,7 +291,7 @@ mod tests {
     fn app() -> AppUsage {
         AppUsage {
             package: "p".into(),
-            label: "App".into(),
+            label: "应用".into(),
             installer: Some("com.android.vending".into()),
             has_launcher: true,
             installed_at: Some(NOW - 400 * DAY),
@@ -344,7 +344,7 @@ mod tests {
         for change in [
             |a: &mut AppUsage| a.system = true,
             |a: &mut AppUsage| a.has_launcher = false,
-            |a: &mut AppUsage| a.protected = Some("a keyboard".into()),
+            |a: &mut AppUsage| a.protected = Some("键盘".into()),
             |a: &mut AppUsage| a.archived = true,
         ] {
             let mut b = a.clone();
@@ -372,15 +372,15 @@ mod tests {
 
     #[test]
     fn formatting() {
-        assert_eq!(ago(NOW, NOW - 3600), "today");
-        assert_eq!(ago(NOW, NOW - 5 * DAY), "5 days ago");
+        assert_eq!(ago(NOW, NOW - 3600), "今天");
+        assert_eq!(ago(NOW, NOW - 5 * DAY), "5 天前");
         assert_eq!(ago(NOW, NOW - 20 * DAY), "2 weeks ago");
-        assert_eq!(ago(NOW, NOW - 100 * DAY), "3 months ago");
+        assert_eq!(ago(NOW, NOW - 100 * DAY), "3 个月前");
         assert_eq!(ago(NOW, NOW - 800 * DAY), "2 years ago");
-        assert_eq!(date(0), "1 Jan 1970");
+        assert_eq!(date(0), "1970年1月1日");
         assert_eq!(date(1_772_323_200), "1 Mar 2026");
-        assert_eq!(date(951_782_400), "29 Feb 2000");
-        assert_eq!(duration(30), "under a minute");
+        assert_eq!(date(951_782_400), "2000年2月29日");
+        assert_eq!(duration(30), "不到一分钟");
         assert_eq!(duration(35 * 60), "35 min");
         assert_eq!(duration(2 * 3600), "2 h");
         assert_eq!(duration(2 * 3600 + 600), "2 h 10 min");

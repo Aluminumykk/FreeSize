@@ -148,14 +148,14 @@ pub fn age_bins(tree: &Tree, under: NodeId, mode: SizeMode, now: i64) -> Vec<Bin
         })
         .collect();
     bins.push(Bin {
-        label: format!("Before {oldest}"),
+        label: format!("{oldest} 之前"),
         from: 1,
         to: start_of_year(oldest),
         size: 0,
         files: 0,
     });
     bins.push(Bin {
-        label: "No date".into(),
+        label: "无日期".into(),
         from: i64::MIN,
         to: 1,
         size: 0,

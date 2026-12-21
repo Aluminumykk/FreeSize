@@ -21,10 +21,10 @@ pub fn min_change(total: u64) -> u64 {
 pub fn when(now: i64, then: i64) -> String {
     let secs = (now - then).max(0);
     match secs {
-        s if s < 2 * 60 => "just now".into(),
-        s if s < 60 * 60 => format!("{} minutes ago", s / 60),
-        s if s < 2 * 60 * 60 => "an hour ago".into(),
-        s if s < 24 * 60 * 60 => format!("{} hours ago", s / 3600),
+        s if s < 2 * 60 => "刚刚".into(),
+        s if s < 60 * 60 => format!("{} 分钟前", s / 60),
+        s if s < 2 * 60 * 60 => "1 小时前".into(),
+        s if s < 24 * 60 * 60 => format!("{} 小时前", s / 3600),
         _ => crate::insights::date(then.max(0) as u64),
     }
 }
@@ -46,9 +46,9 @@ pub fn rows(
     let was = earlier.total(mode);
 
     let mut rows = vec![heading(
-        "Since then",
+        "此后",
         &format!(
-            "{} then, {} now: {}{}.",
+            "当时 {},现在 {}:{}{}。",
             format_size(was),
             format_size(total),
             if total >= was { "+" } else { "−" },
@@ -56,11 +56,11 @@ pub fn rows(
         ),
     )];
     rows.push(heading(
-        "Grew or new",
+        "增长或新增",
         &if up.is_empty() {
-            "Nothing grew noticeably.".to_string()
+            "没有明显增长。".to_string()
         } else {
-            format!("{} more in these folders.", format_size(sum(&up)))
+            format!("这些文件夹中多了 {}。", format_size(sum(&up)))
         },
     ));
     // Bars against the biggest listed change, either way.
@@ -73,11 +73,11 @@ pub fn rows(
     let item = |c: &&Change| item(tree, root, c, earlier.floor, biggest);
     rows.extend(up.iter().take(MAX_ROWS).map(item));
     rows.push(heading(
-        "Shrank or gone",
+        "缩小或消失",
         &if down.is_empty() {
-            "Nothing shrank noticeably.".to_string()
+            "没有明显缩小。".to_string()
         } else {
-            format!("{} less in these folders.", format_size(sum(&down)))
+            format!("这些文件夹中少了 {}。", format_size(sum(&down)))
         },
     ));
     rows.extend(down.iter().take(MAX_ROWS).map(item));
@@ -103,9 +103,9 @@ fn item(tree: &Tree, root: &str, change: &Change, floor: u64, biggest: u64) -> C
     let what = match change.kind {
         // An older scan kept only its bigger folders: this one may have
         // been there, smaller.
-        ChangeKind::New if floor > 0 => format!("new, or under {} then", format_size(floor)),
+        ChangeKind::New if floor > 0 => format!("新增,或当时少于 {}", format_size(floor)),
         ChangeKind::New => "new".to_string(),
-        ChangeKind::Gone => format!("gone, was {}", format_size(change.before)),
+        ChangeKind::Gone => format!("消失了,原先为 {}", format_size(change.before)),
         ChangeKind::Grew | ChangeKind::Shrank => format!(
             "{} → {}",
             format_size(change.before),
@@ -190,9 +190,9 @@ pub fn chart(
                 x: x as f32,
                 y: y as f32,
                 label: format!(
-                    "{}: {}",
+                    "{}:{}",
                     if is_now {
-                        "This scan".to_string()
+                        "本次扫描".to_string()
                     } else {
                         when(now, taken)
                     },
@@ -223,7 +223,7 @@ pub fn chart(
         high: format_size(hi),
         low: format_size(lo),
         start: when(now, first),
-        end: "this scan".into(),
+        end: "本次扫描".into(),
     })
 }
 

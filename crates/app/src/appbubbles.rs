@@ -169,13 +169,13 @@ fn parts(report: &AppReport, app: &AppUsage, width: f32, height: f32) -> Vec<App
         .saturating_sub(media_in_data);
     let details = format!("{PART_PREFIX}{DETAILS}:{package}");
     let mut parts = vec![
-        ("App".to_string(), code, ICON_PROGRAM, details.clone()),
-        ("Data".to_string(), data, ICON_DATABASE, details.clone()),
-        ("Cache".to_string(), app.cache_bytes, ICON_REBUILD, details),
+        ("应用".to_string(), code, ICON_PROGRAM, details.clone()),
+        ("数据".to_string(), data, ICON_DATABASE, details.clone()),
+        ("缓存".to_string(), app.cache_bytes, ICON_REBUILD, details),
     ];
     if let Some(media) = media {
         parts.push((
-            "Saved files".to_string(),
+            "已保存的文件".to_string(),
             media.bytes,
             ICON_FOLDER,
             format!("{PART_PREFIX}{FILES}:{package}"),
@@ -262,10 +262,10 @@ mod tests {
         assert_eq!(
             labels,
             [
-                ("App", "100 MB"),
-                ("Data", "400 MB"),
-                ("Cache", "300 MB"),
-                ("Saved files", "200 MB")
+                ("应用", "100 MB"),
+                ("数据", "400 MB"),
+                ("缓存", "300 MB"),
+                ("已保存的文件", "200 MB")
             ]
         );
         assert_eq!(parts[3].key, "part:files:big");

@@ -235,7 +235,7 @@ fn summary_row(
         id: -1,
         depth: i32::from(depth),
         name: format!(
-            "… {} smaller items",
+            "…… {} 个更小的项目",
             freesize_core::format_count(hidden.len() as u64)
         )
         .into(),
@@ -260,13 +260,13 @@ fn summary_row(
 /// Short warning shown next to an entry's name.
 pub fn note(node_flags: u8) -> &'static str {
     if node_flags & flags::ERROR != 0 {
-        "no access"
+        "无访问权限"
     } else if node_flags & flags::MOUNT_POINT != 0 {
-        "other drive"
+        "其他驱动器"
     } else if node_flags & flags::CLOUD != 0 {
-        "cloud only"
+        "仅云端"
     } else if node_flags & flags::HARDLINK_DUP != 0 {
-        "hard link"
+        "硬链接"
     } else {
         ""
     }

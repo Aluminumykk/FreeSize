@@ -414,7 +414,7 @@ fn admin_label(elevated: bool) -> String {
         false,
     );
     if offer.action == elevate::SCAN_AS_ADMIN && cfg!(windows) {
-        "Run as administrator".into()
+        "以管理员身份运行".into()
     } else {
         offer.action
     }
@@ -458,7 +458,7 @@ fn new_hub(junk: &Arc<Mutex<Vec<cleanup::Junk>>>, transport: SharedTransport) ->
 /// Creates the controller and connects it to `ui`. Keep the returned value
 /// alive for as long as the window runs.
 /// The status line while nothing is scanned.
-const IDLE_HINT: &str = "Pick a drive or folder, or type a path and press Scan.";
+const IDLE_HINT: &str = "选择驱动器或文件夹,或输入路径并按“扫描”。";
 
 pub fn install(
     ui: &AppWindow,
@@ -588,7 +588,7 @@ pub fn install(
     ui.set_status(IDLE_HINT.into());
     ui.set_admin_label(admin_label(elevated).into());
     if elevated {
-        ui.set_window_title("FreeSize (administrator)".into());
+        ui.set_window_title("FreeSize(管理员)".into());
         ui.set_status(
             "Running as administrator for this scan: other users' folders are read too. \
              Deleting follows the same rules as always."
@@ -835,7 +835,7 @@ impl Controller {
         if let Some(running) = &self.scan {
             match take(&running.result) {
                 Some(result) => {
-                    let running = self.scan.take().expect("scan is running");
+                    let running = self.scan.take().expect("扫描正在进行");
                     self.finish_scan(running.path, result);
                 }
                 None => self.show_progress(),
@@ -845,20 +845,20 @@ impl Controller {
         if let Some(running) = &self.deletion
             && let Some(result) = take(&running.result)
         {
-            let running = self.deletion.take().expect("deletion is running");
+            let running = self.deletion.take().expect("删除正在进行");
             self.finish_delete(running, result);
         }
 
         if let Some(exporting) = &mut self.exporting
             && let Some(result) = exporting.poll()
         {
-            let exporting = self.exporting.take().expect("a root scan is running");
+            let exporting = self.exporting.take().expect("root 扫描正在进行");
             match result {
                 // The result opens as a saved scan: read-only, as a scan made
                 // with other rights must be.
                 Ok(file) => self.start_scan(file.to_string_lossy().into_owned()),
                 Err(reason) => self.set_status(&format!(
-                    "The scan of {} with more rights didn't happen: {reason}.",
+                    "以更高权限扫描 {} 未执行:{reason}。",
                     exporting.root.display()
                 )),
             }
@@ -965,12 +965,12 @@ impl Controller {
         {
             self.cleanup_job = None;
             let mut text = format!(
-                "Moved {} to the quarantine; empty it to free the space.",
+                "已将 {} 移到隔离区;清空它以释放空间。",
                 format_size(freed)
             );
             if !errors.is_empty() {
                 text.push_str(&format!(
-                    " {} couldn't be moved, for example {}",
+                    " {} 无法移动,例如 {}",
                     plural(errors.len() as u64, "item", "items"),
                     errors[0]
                 ));
@@ -984,7 +984,7 @@ impl Controller {
             && let Some(result) = take(job)
         {
             self.quarantine_job = None;
-            self.set_status(&result.unwrap_or_else(|err| format!("Couldn't do that: {err}")));
+            self.set_status(&result.unwrap_or_else(|err| format!("无法完成:{err}")));
             self.quarantine_changed();
         }
 
@@ -1003,7 +1003,7 @@ impl Controller {
                 && let Err(err) = updater::relaunch(&exe)
             {
                 self.set_status(&format!(
-                    "Updated, but the new FreeSize couldn't be started ({err}); start it yourself."
+                    "已更新,但新版 FreeSize 无法启动({err});请自行启动。"
                 ));
             }
         }
@@ -1043,7 +1043,7 @@ impl Controller {
                 Ok(actions::Open::TryAgain) => {
                     self.pending_open = None;
                     self.set_status(
-                        "Android hasn't indexed this file yet. Try Open again in a moment.",
+                        "Android 尚未索引此文件。请稍后再试“打开”。",
                     );
                 }
                 Ok(actions::Open::Done) => {
@@ -1070,12 +1070,12 @@ impl Controller {
             self.put_back_job = None;
             self.last_move = moves::last();
             let mut text = format!(
-                "Put back {}. Scan again to see {}.",
+                "已放回 {}。重新扫描以查看 {}。",
                 plural(back as u64, "item", "items"),
                 if back == 1 { "it" } else { "them" }
             );
             if let Some(err) = errors.first() {
-                text.push_str(&format!(" {} couldn't: {err}", errors.len()));
+                text.push_str(&format!(" {} 失败:{err}", errors.len()));
             }
             self.set_status(&text);
             self.refresh_basket();
@@ -1119,7 +1119,7 @@ impl Controller {
             self.junk.command_running = None;
             let text = match result {
                 Ok(text) => text,
-                Err(err) => format!("Didn't work: {err}"),
+                Err(err) => format!("未成功:{err}"),
             };
             self.junk.command_output.insert(id, text);
             // Look again: the rule should be smaller now.
@@ -1257,7 +1257,7 @@ impl Controller {
                 })
         };
         if let Err(err) = spawned {
-            ui.set_status(format!("Could not start scanning: {err}").into());
+            ui.set_status(format!("无法开始扫描:{err}").into());
             return;
         }
 
@@ -1271,15 +1271,15 @@ impl Controller {
         ui.set_path(path.as_str().into());
         ui.set_scan_title(
             if self.elevated {
-                format!("Scanning {path} as administrator")
+                format!("正在以管理员身份扫描 {path}")
             } else {
-                format!("Scanning {path}")
+                format!("正在扫描 {path}")
             }
             .into(),
         );
-        ui.set_scan_counts("Starting…".into());
+        ui.set_scan_counts("启动中…".into());
         ui.set_scan_current(SharedString::new());
-        ui.set_status("Scanning…".into());
+        ui.set_status("扫描中…".into());
         ui.set_scanning(true);
         // A scan started from anywhere (an app's files, old screenshots)
         // shows on Home.
@@ -1294,7 +1294,7 @@ impl Controller {
         if let Some(running) = &self.scan {
             running.progress.cancel();
             if let Some(ui) = self.ui() {
-                ui.set_scan_title("Cancelling…".into());
+                ui.set_scan_title("取消中…".into());
             }
         }
     }
@@ -1306,7 +1306,7 @@ impl Controller {
         let snap = running.progress.snapshot();
         ui.set_scan_counts(
             format!(
-                "{} files · {} folders · {}",
+                "{} 个文件 · {} 个文件夹 · {}",
                 format_count(snap.files),
                 format_count(snap.dirs),
                 format_size(snap.bytes)
@@ -1332,7 +1332,7 @@ impl Controller {
             }
             Err(err) => {
                 self.pending_files = None;
-                ui.set_status(format!("Could not scan {}: {err}", path.display()).into());
+                ui.set_status(format!("无法扫描 {}:{err}", path.display()).into());
                 return;
             }
         };
@@ -1346,7 +1346,7 @@ impl Controller {
         self.file_filter = None;
         if let Some(filter) = self.pending_files.take() {
             self.file_filter = filter;
-            // The "Largest files" tab, or "Largest" on phones.
+            // The "最大的文件" tab, or "最大" on phones.
             ui.set_wide_tab(1);
             ui.set_compact_tab(2);
         }
@@ -1453,12 +1453,12 @@ impl Controller {
             }
             if self.section == Section::Settings {
                 if !cfg!(target_os = "android") {
-                    rows.insert(0, home::heading("Clean junk", "", None));
+                    rows.insert(0, home::heading("清理垃圾", "", None));
                     rows.insert(1, self.junk.settings_row());
                 }
-                rows.push(home::heading("Review a folder", "", None));
+                rows.push(home::heading("审查文件夹", "", None));
                 rows.push(home::text_setting(
-                    "Words to look for inside files",
+                    "文件内要查找的词语",
                     "Look inside files, on a folder's review page, finds text, Office and PDF \
                      files containing these words, separated by commas. It runs on this device \
                      and only says which word a file contains, never the text.",
@@ -1557,7 +1557,7 @@ impl Controller {
                 review::Settings { words }
             };
             self.review_settings.save();
-            self.set_status("Saved the words to look for.");
+            self.set_status("已保存要查找的词语。");
         }
         self.refresh_home();
     }
@@ -1586,16 +1586,16 @@ impl Controller {
             Ok(elevate::Started::NewWindow) => self.leave_for_admin_window(),
             Ok(elevate::Started::Exporting(exporting)) => {
                 self.set_status(&format!(
-                    "Scanning {} with more rights in the background; it opens here when done.",
+                    "正在后台以更高权限扫描 {};完成后会在此打开。",
                     root.display()
                 ));
                 self.exporting = Some(exporting);
                 self.ensure_ticking();
             }
             Ok(elevate::Started::Opened) => {
-                self.set_status("Turn on Full Disk Access for FreeSize there, then scan again.");
+                self.set_status("在那里为 FreeSize 打开“完全磁盘访问权限”,然后重新扫描。");
             }
-            Err(reason) => self.set_status(&format!("Couldn't scan with more rights: {reason}.")),
+            Err(reason) => self.set_status(&format!("无法以更高权限扫描:{reason}。")),
         }
     }
 
@@ -1765,7 +1765,7 @@ impl Controller {
             updater::INSTALL => {
                 self.updater.install();
                 self.ensure_ticking();
-                self.set_status("Downloading the release and checking its signature…");
+                self.set_status("正在下载发行版并检查签名…");
                 self.refresh_home();
             }
             updater::NOTES => {
@@ -1801,7 +1801,7 @@ impl Controller {
                 apps::request_access();
                 self.awaiting_usage_access = true;
                 self.ensure_ticking();
-                // Explain Android's "restricted settings" block in case the
+                // Explain Android's "受限设置" block in case the
                 // switch turns out to be greyed out.
                 if matches!(self.apps, AppsState::NeedsAccess { .. }) {
                     self.apps = AppsState::NeedsAccess { asked: true };
@@ -1834,7 +1834,7 @@ impl Controller {
                     self.watch_return_within(3);
                 } else {
                     self.set_status(
-                        "This phone has no clear-all option, so Storage settings opened instead.",
+                        "此手机没有全部清除选项,已改为打开存储设置。",
                     );
                 }
             }
@@ -2082,7 +2082,7 @@ impl Controller {
                         if let Some(ui) = self.ui() {
                             ui.set_approval_open(false);
                         }
-                        self.set_status("The Hub withdrew its request.");
+                        self.set_status("Hub 撤回了它的请求。");
                         self.show_next_prompt();
                     }
                     home = true;
@@ -2100,14 +2100,14 @@ impl Controller {
                     self.background_off();
                     self.prompts.clear();
                     self.hub_status.clear();
-                    self.set_status("The Hub removed this device. Connect again to pair anew.");
+                    self.set_status("Hub 已移除此设备。重新连接以再次配对。");
                     home = true;
                 }
                 hub::Event::Confirm(hello) => {
                     if let Some(ui) = self.ui() {
                         ui.set_hub_busy(false);
                         ui.set_hub_confirm_fingerprint(hello.key.fingerprint().into());
-                        ui.set_hub_connect_status(format!("Reached \"{}\".", hello.name).into());
+                        ui.set_hub_connect_status(format!("已到达 \"{}\"。", hello.name).into());
                     }
                     self.hub_hello = Some(hello);
                 }
@@ -2115,7 +2115,7 @@ impl Controller {
                     self.hub.connected();
                     self.hub_link = None;
                     self.hub_hello = None;
-                    self.hub_status = format!("Connected to {name}");
+                    self.hub_status = format!("已连接到 {name}");
                     self.background_on();
                     if let Some(ui) = self.ui() {
                         ui.set_hub_busy(false);
@@ -2130,7 +2130,7 @@ impl Controller {
                         });
                     }
                     self.set_status(&format!(
-                        "Connected to {name}. Scan a drive to send its summary."
+                        "已连接到 {name}。扫描驱动器以发送其摘要。"
                     ));
                     home = true;
                 }
@@ -2165,7 +2165,7 @@ impl Controller {
         match hub::link_from(&ui.get_hub_link(), &ui.get_hub_code()) {
             Ok(link) => {
                 ui.set_hub_busy(true);
-                ui.set_hub_connect_status(format!("Reaching {}…", link.hub).into());
+                ui.set_hub_connect_status(format!("正在到达 {}…", link.hub).into());
                 self.hub_link = Some(link.clone());
                 self.hub.connect(link, self.this_device(), None);
             }
@@ -2180,7 +2180,7 @@ impl Controller {
         };
         if let Some(ui) = self.ui() {
             ui.set_hub_busy(true);
-            ui.set_hub_connect_status("Connecting…".into());
+            ui.set_hub_connect_status("连接中…".into());
         }
         self.hub.connect(link, self.this_device(), Some(hello));
     }
@@ -2238,15 +2238,15 @@ impl Controller {
             minutes => freesize_agent::commands::Choice::For(minutes as u32),
         };
         self.set_status(match choice {
-            freesize_agent::commands::Choice::Deny => "Denied. The Hub is told.",
-            _ => "Approved. Working on it…",
+            freesize_agent::commands::Choice::Deny => "已拒绝。已告知 Hub。",
+            _ => "已批准。正在处理…",
         });
         self.hub.answer(prompt, choice);
         self.show_next_prompt();
         self.refresh_home();
     }
 
-    /// "Not now": the request waits on the home screen until reviewed.
+    /// "暂不": the request waits on the home screen until reviewed.
     fn approval_later(&mut self) {
         if let Some(prompt) = self.prompt.take() {
             self.prompts.push_back(prompt);
@@ -2269,7 +2269,7 @@ impl Controller {
             tree.name(self.focus).into_owned()
         };
         let content = home::Sheet {
-            title: "Export".into(),
+            title: "导出".into(),
             subtitle: format!(
                 "{name} · {}",
                 format_size(tree.node(self.focus).size_in(self.mode))
@@ -2278,21 +2278,21 @@ impl Controller {
                 "Report: a page with the biggest folders and files, file types, ages, \
                  clean-up suggestions and changes, to read or share."
                     .into(),
-                "Spreadsheet: the biggest folders and files as a CSV table.".into(),
+                "电子表格:最大的文件夹和文件,CSV 表格形式。".into(),
                 "Scan file: the whole scan in ncdu's JSON format. Open it again in FreeSize \
                  by typing its path and pressing Scan, or with `ncdu -f`."
                     .into(),
             ],
             note: if cfg!(target_os = "android") {
-                "Files are saved to Download/FreeSize.".into()
+                "文件保存到 Download/FreeSize。".into()
             } else {
                 String::new()
             },
             actions: vec![
-                (EXPORT_HTML, "Report (HTML)".into(), true),
-                (EXPORT_CSV, "Spreadsheet (CSV)".into(), false),
-                (EXPORT_JSON, "Scan file (JSON)".into(), false),
-                (sheet::CLOSE, "Close".into(), false),
+                (EXPORT_HTML, "报告(HTML)".into(), true),
+                (EXPORT_CSV, "电子表格(CSV)".into(), false),
+                (EXPORT_JSON, "扫描文件(JSON)".into(), false),
+                (sheet::CLOSE, "关闭".into(), false),
             ],
         };
         self.show_sheet(content, None);
@@ -2339,7 +2339,7 @@ impl Controller {
     fn finish_export(&mut self, saved: Result<Option<PathBuf>, String>) {
         match saved {
             Ok(Some(path)) => {
-                self.set_status(&format!("Saved {}", path.display()));
+                self.set_status(&format!("已保存 {}", path.display()));
                 // On a phone, show the report right away.
                 if cfg!(target_os = "android") && path.extension().is_some_and(|e| e == "html") {
                     match actions::open(&path) {
@@ -2352,7 +2352,7 @@ impl Controller {
                 }
             }
             Ok(None) => {}
-            Err(err) => self.set_status(&format!("Could not save: {err}")),
+            Err(err) => self.set_status(&format!("无法保存:{err}")),
         }
     }
 
@@ -2376,13 +2376,13 @@ impl Controller {
                 apps::uninstall(package);
                 self.watch_return();
                 if demo {
-                    self.set_status(&format!("Uninstall {package}: only on Android."));
+                    self.set_status(&format!("卸载 {package}:仅限 Android。"));
                 }
             }
             (sheet::ARCHIVE, SheetTarget::App(package)) => {
                 apps::open(package);
                 self.watch_return();
-                self.set_status("On the app's info page, tap Archive.");
+                self.set_status("在应用的信息页上,点按“归档”。");
             }
             (sheet::APP_INFO, SheetTarget::App(package)) => {
                 apps::open(package);
@@ -2425,19 +2425,19 @@ impl Controller {
             }
             (sheet::HUB_REVOKE, SheetTarget::Hub) => {
                 self.hub.revoke_grants();
-                self.set_status("Grants ended: the Hub's requests ask first again.");
+                self.set_status("授权已结束:Hub 的请求会再次先询问。");
             }
             (sheet::HUB_DISCONNECT, SheetTarget::Hub) => {
                 self.hub.disconnect();
                 self.background_off();
                 self.hub_status.clear();
                 self.prompts.clear();
-                self.set_status("Disconnected. An admin can remove this device from the Hub.");
+                self.set_status("已断开。管理员可以从 Hub 移除此设备。");
                 self.refresh_home();
             }
             (sheet::FORGET, SheetTarget::Removed(package)) => {
                 if let Err(err) = apps::forget(package) {
-                    self.set_status(&format!("Couldn't update the app history: {err}"));
+                    self.set_status(&format!("无法更新应用历史:{err}"));
                 }
                 if let AppsState::Ready(report) = &mut self.apps {
                     report.removed.retain(|e| &e.package != package);
@@ -2470,12 +2470,12 @@ impl Controller {
     /// Copies an app's APK to Download/FreeSize on a worker thread.
     fn save_apk(&mut self, package: &str) {
         if self.apk_job.is_some() {
-            self.set_status("Still saving the previous APK…");
+            self.set_status("仍在保存上一个 APK…");
             return;
         }
         if !storage_access() {
             self.grant_permission();
-            self.set_status("Saving an APK needs All files access. Allow it, then try again.");
+            self.set_status("保存 APK 需要“所有文件访问权限”。请允许后重试。");
             return;
         }
         let Some(app) = self
@@ -2486,7 +2486,7 @@ impl Controller {
         };
         let (package, label, version) =
             (app.package.clone(), app.label.clone(), app.version.clone());
-        let saving = format!("Saving the APK of {label}…");
+        let saving = format!("正在保存 {label} 的 APK…");
         let result: Slot<Result<String, String>> = Arc::default();
         let worker_result = result.clone();
         let spawned = std::thread::Builder::new()
@@ -2498,7 +2498,7 @@ impl Controller {
                 self.ensure_ticking();
                 self.set_status(&saving);
             }
-            Err(err) => self.set_status(&format!("Couldn't save the APK: {err}")),
+            Err(err) => self.set_status(&format!("无法保存 APK:{err}")),
         }
     }
 
@@ -2541,7 +2541,7 @@ impl Controller {
     /// dialog.
     fn request_cleanup(&mut self, kind: JunkKind) {
         if self.cleanup_job.is_some() {
-            self.set_status("Still deleting…");
+            self.set_status("仍在删除…");
             return;
         }
         let Some(junk) = self
@@ -2555,7 +2555,7 @@ impl Controller {
             return;
         };
         ui.set_confirm_text(text.into());
-        ui.set_delete_label("Delete".into());
+        ui.set_delete_label("删除".into());
         ui.set_confirm_open(true);
         self.pending_cleanup = Some(kind);
     }
@@ -2578,9 +2578,9 @@ impl Controller {
             Ok(_) => {
                 self.cleanup_job = Some(result);
                 self.ensure_ticking();
-                self.set_status("Deleting…");
+                self.set_status("删除中…");
             }
-            Err(err) => self.set_status(&format!("Couldn't delete: {err}")),
+            Err(err) => self.set_status(&format!("无法删除:{err}")),
         }
     }
 
@@ -2611,24 +2611,24 @@ impl Controller {
         };
         let root = tree.node(tree.root());
         let mut status = format!(
-            "{} in {} and {} · {}",
+            "{} 位于 {} 和 {} · {}",
             format_size(root.size_in(self.mode)),
             plural(u64::from(root.files), "file", "files"),
             plural(u64::from(root.dirs), "folder", "folders"),
             if self.imported {
-                "a saved scan, so nothing can be opened or deleted".to_string()
+                "保存的扫描,因此无法打开或删除任何内容".to_string()
             } else {
-                format!("scanned in {:.1}s", summary.seconds)
+                format!("扫描耗时 {:.1} 秒", summary.seconds)
             }
         );
         if summary.errors > 0 {
             status.push_str(&format!(
-                " · {} could not be read, see Clean up",
+                " · {} 无法读取,见“清理”",
                 format_count(summary.errors)
             ));
         }
         if summary.cancelled {
-            status = format!("Scan cancelled, showing partial results · {status}");
+            status = format!("扫描已取消,显示部分结果 · {status}");
         }
         ui.set_status(status.into());
     }
@@ -2737,12 +2737,12 @@ impl Controller {
 
         let mut parts = vec![match self.mode {
             SizeMode::Allocated => format!(
-                "{} on disk ({} file size)",
+                "{} 磁盘占用({} 文件大小)",
                 format_size(node.allocated),
                 format_size(node.size)
             ),
             SizeMode::Logical => format!(
-                "{} ({} on disk)",
+                "{}({} 磁盘占用)",
                 format_size(node.size),
                 format_size(node.allocated)
             ),
@@ -2755,7 +2755,7 @@ impl Controller {
             ));
         }
         if let Some(date) = format_date(node.modified) {
-            parts.push(format!("modified {date}"));
+            parts.push(format!("修改于 {date}"));
         }
         let note = rows::note(node.flags);
         if !note.is_empty() {
@@ -2830,7 +2830,7 @@ impl Controller {
             None => vec![CleanRow {
                 kind: 0,
                 id: -1,
-                title: "No earlier scan of this folder".into(),
+                title: "此文件夹没有更早的扫描".into(),
                 subtitle: "FreeSize keeps the folder sizes of every scan. Scan this folder again \
                            another day to see what grew, what's new and what's gone."
                     .into(),
@@ -3024,7 +3024,7 @@ impl Controller {
             ui.set_cleanup_page_blurb(page.blurb.as_str().into());
             let bytes = page.shown_bytes.unwrap_or(page.bytes);
             ui.set_cleanup_page_size(if bytes > 0 && page.key != filecleanup::QUARANTINE {
-                format!("{} to free", format_size(bytes)).into()
+                format!("{} 可释放", format_size(bytes)).into()
             } else {
                 "".into()
             });
@@ -3038,7 +3038,7 @@ impl Controller {
             });
             let mut filters: Vec<SharedString> = Vec::new();
             if !page.filters.is_empty() && page.filter_index.is_none() {
-                filters.push("Every type".into());
+                filters.push("所有类型".into());
             }
             filters.extend(page.filters.iter().map(|(_, label)| label.as_str().into()));
             let index = page.filter_index.unwrap_or_else(|| {
@@ -3088,7 +3088,7 @@ impl Controller {
                         "".into()
                     },
                     picked: if n > 0 {
-                        format!("{n} selected").into()
+                        format!("已选 {n} 项").into()
                     } else {
                         "".into()
                     },
@@ -3108,7 +3108,7 @@ impl Controller {
         ui.set_cleanup_any_picked(n > 0);
         ui.set_cleanup_page_picked(if n > 0 {
             format!(
-                "{} selected here ({}). Review them in the bar below.",
+                "此处已选 {}({})。请在下方栏中审查。",
                 plural(n, "item", "items"),
                 format_size(bytes)
             )
@@ -3140,9 +3140,9 @@ impl Controller {
             changed.warn = warn;
             changed.subtitle = if warn {
                 if similar {
-                    "Every photo of this set is selected: none of them would be left."
+                    "此组的每张照片都已选中:将没有照片留下。"
                 } else {
-                    "Every copy is selected: none would be left."
+                    "每个副本都已选中:将没有副本留下。"
                 }
             } else {
                 ""
@@ -3347,7 +3347,7 @@ impl Controller {
 
     // ----- Reviewing a folder ---------------------------------------------
 
-    /// "Review this folder": opens its page on the Clean up tab, and starts
+    /// "审查此文件夹": opens its page on the Clean up tab, and starts
     /// making previews of its photos.
     fn review_folder(&mut self, id: i32) {
         let Some(tree) = &self.tree else {
@@ -3418,7 +3418,7 @@ impl Controller {
         self.review = None;
     }
 
-    /// "Compare with my current files": the folder's files by content
+    /// "与我当前的文件比较": the folder's files by content
     /// against the rest of the scan; or stops it.
     fn review_compare(&mut self) {
         if self.review_copies.take().is_some() {
@@ -3442,13 +3442,13 @@ impl Controller {
             });
         match spawned {
             Ok(_) => self.review_copies = Some(job),
-            Err(err) => self.set_status(&format!("Could not start comparing: {err}")),
+            Err(err) => self.set_status(&format!("无法开始比较:{err}")),
         }
         self.show_cleanup();
         self.ensure_ticking();
     }
 
-    /// "Look inside files": the words from Settings in the folder's text,
+    /// "查看文件内容": the words from Settings in the folder's text,
     /// Office and PDF files; or stops it.
     fn review_look_inside(&mut self) {
         if self.review_words.take().is_some() {
@@ -3487,7 +3487,7 @@ impl Controller {
             });
         match spawned {
             Ok(_) => self.review_words = Some(job),
-            Err(err) => self.set_status(&format!("Could not start looking inside files: {err}")),
+            Err(err) => self.set_status(&format!("无法开始查看文件内容:{err}")),
         }
         self.show_cleanup();
         self.ensure_ticking();
@@ -3586,7 +3586,7 @@ impl Controller {
                 self.ensure_ticking();
                 self.junk_refresh();
             }
-            Err(err) => self.set_status(&format!("Couldn't look for junk: {err}")),
+            Err(err) => self.set_status(&format!("无法查找垃圾:{err}")),
         }
     }
 
@@ -3612,7 +3612,7 @@ impl Controller {
             self.junk_quiet = false;
             if self.junk.settings.found > 0 {
                 self.set_status(&format!(
-                    "Found {} of junk; {} is safe to clean. Review it on the home screen.",
+                    "发现 {} 垃圾;其中 {} 可安全清理。请在主屏幕上审查。",
                     format_size(self.junk.settings.found),
                     format_size(self.junk.settings.safe)
                 ));
@@ -3638,7 +3638,7 @@ impl Controller {
         ui.set_junk_clean_label(if chosen > 0 {
             format!("Clean {}", format_size(chosen)).into()
         } else {
-            "Clean".into()
+            "清理".into()
         });
         match self.junk.stage {
             junk::Stage::Cleaning => {
@@ -3721,7 +3721,7 @@ impl Controller {
                     self.junk_open(false);
                     self.leave_for_admin_window();
                 }
-                Err(err) => self.set_status(&format!("Couldn't open as administrator: {err}.")),
+                Err(err) => self.set_status(&format!("无法以管理员身份打开:{err}。")),
             }
             return;
         }
@@ -3729,7 +3729,7 @@ impl Controller {
             return;
         };
         ui.set_confirm_text(text.into());
-        ui.set_delete_label("Run".into());
+        ui.set_delete_label("运行".into());
         ui.set_confirm_open(true);
         self.pending_command = Some(index);
     }
@@ -3753,7 +3753,7 @@ impl Controller {
                 self.ensure_ticking();
                 self.junk_refresh();
             }
-            Err(err) => self.set_status(&format!("Couldn't run it: {err}")),
+            Err(err) => self.set_status(&format!("无法运行:{err}")),
         }
     }
 
@@ -3776,7 +3776,7 @@ impl Controller {
         if let Some(path) = self.junk.item_path(id)
             && let Err(err) = actions::reveal(&path)
         {
-            self.set_status(&format!("Couldn't show {}: {err}", path.display()));
+            self.set_status(&format!("无法显示 {}:{err}", path.display()));
         }
     }
 
@@ -3792,7 +3792,7 @@ impl Controller {
         if let Some(url) = junk::tool_url(tool)
             && let Err(err) = actions::open_url(url)
         {
-            self.set_status(&format!("Couldn't open {tool}: {err}"));
+            self.set_status(&format!("无法打开 {tool}:{err}"));
         }
     }
 
@@ -3810,7 +3810,7 @@ impl Controller {
             return;
         }
         ui.set_confirm_text(text.into());
-        ui.set_delete_label("Clean".into());
+        ui.set_delete_label("清理".into());
         ui.set_confirm_open(true);
         self.pending_junk = true;
     }
@@ -3835,10 +3835,10 @@ impl Controller {
                 self.junk.progress = Some(progress);
                 self.junk.stage = junk::Stage::Cleaning;
                 self.ensure_ticking();
-                self.set_status("Cleaning…");
+                self.set_status("清理中…");
                 self.junk_refresh();
             }
-            Err(err) => self.set_status(&format!("Couldn't clean: {err}")),
+            Err(err) => self.set_status(&format!("无法清理:{err}")),
         }
     }
 
@@ -3873,7 +3873,7 @@ impl Controller {
             return;
         };
         ui.set_confirm_text(quarantine::confirm_text(&batches).into());
-        ui.set_delete_label("Delete for good".into());
+        ui.set_delete_label("彻底删除".into());
         ui.set_confirm_open(true);
         self.pending_empty = Some(batches.into_iter().map(|b| b.id).collect());
     }
@@ -3945,9 +3945,9 @@ impl Controller {
             }
             self.refresh_quarantine_view();
         } else if quarantine::runs_when_opened(&path) {
-            self.set_status("Programs aren't opened from the quarantine; use Show in folder.");
+            self.set_status("程序不能从隔离区打开;请使用“在文件夹中显示”。");
         } else if let Err(err) = actions::open(&path) {
-            self.set_status(&format!("Couldn't open it: {err}"));
+            self.set_status(&format!("无法打开:{err}"));
         }
     }
 
@@ -3955,7 +3955,7 @@ impl Controller {
         if let Some((path, _)) = self.quarantine_view.as_ref().and_then(|v| v.target(id))
             && let Err(err) = actions::reveal(path)
         {
-            self.set_status(&format!("Couldn't show it: {err}"));
+            self.set_status(&format!("无法显示:{err}"));
         }
     }
 
@@ -4030,7 +4030,7 @@ impl Controller {
     }
 
     fn restore_items(&mut self, batch: String, items: Vec<String>, conflict: quarantine::Conflict) {
-        self.run_quarantine_job("Putting back…", move || {
+        self.run_quarantine_job("放回中…", move || {
             quarantine::restore_items(&batch, &items, conflict)
                 .map(|text| capitalize_first(&text) + ".")
         });
@@ -4065,21 +4065,21 @@ impl Controller {
             return;
         };
         ui.set_confirm_text(quarantine::confirm_text(std::slice::from_ref(&chosen)).into());
-        ui.set_delete_label("Delete for good".into());
+        ui.set_delete_label("彻底删除".into());
         ui.set_confirm_open(true);
         self.pending_empty_items = Some((batch, items));
     }
 
     fn restore_batch(&mut self, id: String) {
-        self.run_quarantine_job("Putting back…", move || {
+        self.run_quarantine_job("放回中…", move || {
             quarantine::restore(&id).map(|text| capitalize_first(&text) + ".")
         });
     }
 
     fn empty_batches(&mut self, ids: Vec<String>) {
-        self.run_quarantine_job("Emptying the quarantine…", move || {
+        self.run_quarantine_job("正在清空隔离区…", move || {
             quarantine::empty(&ids)
-                .map(|bytes| format!("Emptied the quarantine, freeing {}.", format_size(bytes)))
+                .map(|bytes| format!("已清空隔离区,释放了 {}。", format_size(bytes)))
         });
     }
 
@@ -4102,7 +4102,7 @@ impl Controller {
                 self.ensure_ticking();
                 self.set_status(status);
             }
-            Err(err) => self.set_status(&format!("Couldn't start that: {err}")),
+            Err(err) => self.set_status(&format!("无法启动:{err}")),
         }
     }
 
@@ -4124,16 +4124,16 @@ impl Controller {
             Ok(elevate::Started::NewWindow) => self.leave_for_admin_window(),
             Ok(elevate::Started::Exporting(exporting)) => {
                 self.set_status(&format!(
-                    "Scanning {} with more rights in the background; it opens here when done.",
+                    "正在后台以更高权限扫描 {};完成后会在此打开。",
                     root.display()
                 ));
                 self.exporting = Some(exporting);
                 self.ensure_ticking();
             }
             Ok(elevate::Started::Opened) => {
-                self.set_status("Turn on Full Disk Access for FreeSize there, then scan again.");
+                self.set_status("在那里为 FreeSize 打开“完全磁盘访问权限”,然后重新扫描。");
             }
-            Err(reason) => self.set_status(&format!("Couldn't scan with more rights: {reason}.")),
+            Err(reason) => self.set_status(&format!("无法以更高权限扫描:{reason}。")),
         }
     }
 
@@ -4166,7 +4166,7 @@ impl Controller {
                 .spawn(move || put(&result, similar::find(&photos, &progress)))
         };
         if let Err(err) = spawned {
-            ui.set_status(format!("Could not start looking at photos: {err}").into());
+            ui.set_status(format!("无法开始查看照片:{err}").into());
             return;
         }
         self.photos = PhotoSearch::Running { progress, result };
@@ -4208,7 +4208,7 @@ impl Controller {
                 .spawn(move || put(&result, candidates.find(&progress)))
         };
         if let Err(err) = spawned {
-            ui.set_status(format!("Could not start the duplicate search: {err}").into());
+            ui.set_status(format!("无法开始查找重复文件:{err}").into());
             return;
         }
         self.dupes = DupeSearch::Running { progress, result };
@@ -4491,9 +4491,9 @@ impl Controller {
             let (name, found) = match filter {
                 FileFilter::Type(ext) => (
                     if ext.is_empty() {
-                        "Files without an extension".to_string()
+                        "没有扩展名的文件".to_string()
                     } else {
-                        format!("Only .{ext}")
+                        format!("仅 .{ext}")
                     },
                     stats
                         .iter()
@@ -4502,18 +4502,18 @@ impl Controller {
                 ),
                 FileFilter::Modified(bin) => (
                     match bin.label.as_str() {
-                        "No date" => "Files without a date".to_string(),
-                        label if label.starts_with("Before") => {
-                            format!("Changed {}", label.to_lowercase())
+                        "无日期" => "没有日期的文件".to_string(),
+                        label if label.ends_with(" 之前") => {
+                            format!("{}更改", label)
                         }
-                        label => format!("Changed in {label}"),
+                        label => format!("{}年的变化", label),
                     },
                     ages.iter()
                         .find(|b| b.from == bin.from)
                         .map(|b| (b.files, b.size)),
                 ),
                 FileFilter::Size(bin) => (
-                    // "Sized under 1 MB", "Sized 1 GB and up".
+                    // "大小小于 1 MB", "大小 1 GB 及以上".
                     format!("Sized {}{}", bin.label[..1].to_lowercase(), &bin.label[1..]),
                     sizes
                         .iter()
@@ -4522,7 +4522,7 @@ impl Controller {
                 ),
                 FileFilter::OlderThan(time) => (
                     format!(
-                        "Not changed since {}",
+                        "自 {} 以来未变化",
                         insights::date((*time).max(0) as u64)
                     ),
                     Some(
@@ -4559,7 +4559,7 @@ impl Controller {
                 );
                 if *count > MAX_OF_TYPE as u64 {
                     text.push_str(&format!(
-                        " · biggest {} shown",
+                        " · 显示最大的 {}",
                         format_count(MAX_OF_TYPE as u64)
                     ));
                 }
@@ -4577,7 +4577,7 @@ impl Controller {
                     id: id as i32,
                     name: tree.name(id).as_ref().into(),
                     folder: if folder.is_empty() {
-                        "(this folder)".into()
+                        "(此文件夹)".into()
                     } else {
                         folder.into()
                     },
@@ -4624,7 +4624,7 @@ impl Controller {
                 .map(|stat| TypeRow {
                     key: format!("{TYPE_KEY}{}", stat.extension).into(),
                     label: if stat.extension.is_empty() {
-                        "(no extension)".into()
+                        "(无扩展名)".into()
                     } else {
                         format!(".{}", stat.extension).into()
                     },
@@ -4654,7 +4654,7 @@ impl Controller {
         };
         self.update_lists();
         if let Some(ui) = self.ui() {
-            // Show the files: the "Largest files" tab, or "Largest" on phones.
+            // Show the files: the "最大的文件" tab, or "最大" on phones.
             ui.set_wide_tab(1);
             ui.set_compact_tab(2);
         }
@@ -4687,7 +4687,7 @@ impl Controller {
             .iter()
             .find(|&&b| tree.ancestors(id).skip(1).any(|a| a == b))
         {
-            let text = format!("Already selected with the folder {}.", tree.name(holder));
+            let text = format!("已随文件夹 {} 一起选中。", tree.name(holder));
             self.set_status(&text);
             return;
         } else {
@@ -4808,7 +4808,7 @@ impl Controller {
                 .as_ref()
                 .map(|m| {
                     format!(
-                        "{} to {}",
+                        "{} 到 {}",
                         plural(m.moved.len() as u64, "item", "items"),
                         m.folder.display()
                     )
@@ -4838,7 +4838,7 @@ impl Controller {
             .map(|&id| tree.node(id).size_in(self.mode))
             .sum();
         let what = format!(
-            "the {} selected ({})",
+            "所选的 {}({})",
             plural(self.basket.len() as u64, "item", "items"),
             format_size(bytes)
         );
@@ -4867,8 +4867,8 @@ impl Controller {
                 .count();
             if whole > 0 {
                 text.push_str(&format!(
-                    " Note: every copy of {} is selected, so no copy of {} would be left.",
-                    plural(whole as u64, "duplicate file", "duplicate files"),
+                    " 注意:{} 的每个副本都已选中,因此 {} 将没有副本留下。",
+                    plural(whole as u64, "重复文件", "重复文件"),
                     if whole == 1 { "it" } else { "them" }
                 ));
             }
@@ -4879,12 +4879,12 @@ impl Controller {
         ui.set_confirm_open(true);
     }
 
-    /// On phones: where the basket can be moved, a "FreeSize moved" folder
+    /// On phones: where the basket can be moved, a "FreeSize 已移动" folder
     /// on each drive.
     fn show_move_targets(&mut self) {
         self.move_targets = locations::list()
             .into_iter()
-            .map(|l| l.path.join("FreeSize moved"))
+            .map(|l| l.path.join("FreeSize 已移动"))
             .collect();
         self.refresh_basket();
     }
@@ -4914,8 +4914,8 @@ impl Controller {
             .map(|&id| (id, tree.path(id), tree.node(id).size_in(self.mode)))
             .collect();
         let verb = match &action {
-            BasketAction::Delete => "Deleting",
-            BasketAction::Move(_) => "Moving",
+            BasketAction::Delete => "删除中",
+            BasketAction::Move(_) => "移动中",
         };
         let result: Slot<BasketOutcome> = Arc::default();
         let worker_result = result.clone();
@@ -4940,7 +4940,7 @@ impl Controller {
                 for (id, path, size) in items {
                     let result = match &action {
                         BasketAction::Delete => {
-                            deleted.next().unwrap_or_else(|| Err("not moved".into()))
+                            deleted.next().unwrap_or_else(|| Err("未移动".into()))
                         }
                         BasketAction::Move(destination) => {
                             let to = moves::target(&root_path, &path, destination);
@@ -4956,7 +4956,7 @@ impl Controller {
                             outcome.done.push(id);
                             outcome.bytes += size;
                         }
-                        Err(err) => outcome.failed.push(format!("{}: {err}", path.display())),
+                        Err(err) => outcome.failed.push(format!("{}:{err}", path.display())),
                     }
                 }
                 if let BasketAction::Move(destination) = &action
@@ -4973,7 +4973,7 @@ impl Controller {
                 put(&worker_result, outcome);
             });
         if let Err(err) = spawned {
-            ui.set_status(format!("Could not start: {err}").into());
+            ui.set_status(format!("无法开始:{err}").into());
             return;
         }
         ui.set_basket_open(false);
@@ -5001,18 +5001,18 @@ impl Controller {
         let count = plural(outcome.done.len() as u64, "item", "items");
         let mut text = match &outcome.moved {
             Some(manifest) => format!(
-                "Moved {count} ({}) to {}.",
+                "已将 {count}({})移到 {}。",
                 format_size(outcome.bytes),
                 manifest.folder.display()
             ),
             None => format!(
-                "Moved {count} ({}) to the quarantine; empty it to free the space.",
+                "已将 {count}({})移到隔离区;清空它以释放空间。",
                 format_size(outcome.bytes)
             ),
         };
         if let Some(err) = outcome.failed.first() {
             text.push_str(&format!(
-                " {} failed, for example {err}",
+                " {} 失败,例如 {err}",
                 outcome.failed.len()
             ));
         }
@@ -5049,7 +5049,7 @@ impl Controller {
             if let Some(ui) = self.ui() {
                 ui.set_basket_open(false);
             }
-            self.set_status("Putting things back…");
+            self.set_status("正在放回…");
             self.put_back_job = Some(result);
             self.ensure_ticking();
         }
@@ -5062,7 +5062,7 @@ impl Controller {
             return;
         };
         if let Err(err) = actions::reveal(&tree.path(self.selected)) {
-            ui.set_status(format!("Could not open the file manager: {err}").into());
+            ui.set_status(format!("无法打开文件管理器:{err}").into());
         }
     }
 
@@ -5078,11 +5078,11 @@ impl Controller {
         match actions::open(&path) {
             Ok(actions::Open::Done) => {}
             Ok(actions::Open::TryAgain) => {
-                self.set_status(&format!("Getting {name} ready to open…"));
+                self.set_status(&format!("正在准备打开 {name}…"));
                 self.pending_open = Some((path, 0));
                 self.ensure_ticking();
             }
-            Err(err) => self.set_status(&format!("Could not open {name}: {err}")),
+            Err(err) => self.set_status(&format!("无法打开 {name}:{err}")),
         }
     }
 
@@ -5098,11 +5098,11 @@ impl Controller {
         let size = format_size(node.size_in(self.mode));
         let what = if node.is_dir() {
             format!(
-                "the folder “{name}” ({size}, {})",
+                "文件夹“{name}”({size},{})",
                 plural(u64::from(node.files), "file", "files")
             )
         } else {
-            format!("“{name}” ({size})")
+            format!("“{name}”({size})")
         };
         let text = format!(
             "Move {what} to the quarantine? Put back returns it; the space is freed when you \
@@ -5163,9 +5163,9 @@ impl Controller {
                 ui.set_confirm_open(false);
                 ui.set_delete_label(actions::DELETE_LABEL.into());
             }
-            self.run_quarantine_job("Deleting for good…", move || {
+            self.run_quarantine_job("彻底删除中…", move || {
                 quarantine::empty_items(&batch, &items)
-                    .map(|bytes| format!("Deleted for good, freeing {}.", format_size(bytes)))
+                    .map(|bytes| format!("已彻底删除,释放了 {}。", format_size(bytes)))
             });
             return;
         }
@@ -5193,10 +5193,10 @@ impl Controller {
             .name("freesize-delete".into())
             .spawn(move || put(&worker_result, actions::delete(&path)));
         if let Err(err) = spawned {
-            ui.set_status(format!("Could not delete {name}: {err}").into());
+            ui.set_status(format!("无法删除 {name}:{err}").into());
             return;
         }
-        ui.set_status(format!("Deleting {name}…").into());
+        ui.set_status(format!("正在删除 {name}…").into());
         ui.set_can_delete(false);
         self.deletion = Some(RunningDelete {
             node: self.selected,
@@ -5256,7 +5256,7 @@ impl Controller {
             return;
         };
         if let Err(err) = result {
-            ui.set_status(format!("Could not delete {}: {err}", deletion.name).into());
+            ui.set_status(format!("无法删除 {}:{err}", deletion.name).into());
             self.refresh_selection();
             return;
         }
@@ -5274,7 +5274,7 @@ impl Controller {
         self.refresh_cleanup();
         ui.set_status(
             format!(
-                "Moved {} ({}) to the quarantine; empty it to free the space.",
+                "已将 {}({})移到隔离区;清空它以释放空间。",
                 deletion.name,
                 format_size(deletion.size)
             )
@@ -5318,7 +5318,7 @@ fn storage_access() -> bool {
     true
 }
 
-/// `"1 file"`, `"1,234 files"`.
+/// `"1 个文件"`, `"1,234 files"`.
 fn plural(n: u64, one: &str, many: &str) -> String {
     format!("{} {}", format_count(n), if n == 1 { one } else { many })
 }
@@ -5395,7 +5395,7 @@ fn format_date(secs: i64) -> Option<String> {
     Some(format!("{year:04}-{month:02}-{day:02}"))
 }
 
-/// "put back 2 items" → "Put back 2 items".
+/// "放回 2 项" → "放回 2 项".
 fn capitalize_first(text: &str) -> String {
     let mut chars = text.chars();
     chars

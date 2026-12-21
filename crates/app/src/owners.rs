@@ -442,7 +442,7 @@ mod platform {
         .iter()
         .filter_map(std::env::var_os)
         .map(PathBuf::from)
-        .flat_map(|dir| [dir.join("Programs"), dir])
+        .flat_map(|dir| [dir.join("程序"), dir])
         .collect();
         let same = |a: &Path, b: &Path| a.as_os_str().eq_ignore_ascii_case(b.as_os_str());
         if !containers.iter().any(|c| same(c, parent)) {
@@ -526,14 +526,14 @@ mod platform {
             return bundle_icon(path).map(|p| Source::Pixels(Arc::new(p)));
         }
         let home = std::env::home_dir()?;
-        let library = home.join("Library");
+        let library = home.join("资源库");
         let container = [
-            "Application Support",
-            "Caches",
-            "Containers",
-            "Group Containers",
-            "Logs",
-            "Saved Application State",
+            "应用支持",
+            "缓存",
+            "容器",
+            "组容器",
+            "日志",
+            "已保存的应用状态",
         ]
         .iter()
         .any(|dir| parent == library.join(dir))
@@ -562,7 +562,7 @@ mod platform {
             PathBuf::from("/System/Applications/Utilities"),
         ];
         if let Some(home) = std::env::home_dir() {
-            dirs.push(home.join("Applications"));
+            dirs.push(home.join("应用程序"));
         }
         for dir in dirs {
             let Ok(entries) = fs::read_dir(dir) else {
@@ -710,7 +710,7 @@ mod tests {
         let index = Desktop::build(std::slice::from_ref(&dir));
         assert_eq!(index.icon_for(".mozilla"), Some("org.mozilla.firefox"));
         assert_eq!(index.icon_for("firefox"), Some("org.mozilla.firefox"));
-        assert_eq!(index.icon_for("Code"), Some("vscode"));
+        assert_eq!(index.icon_for("代码"), Some("vscode"));
         assert_eq!(index.icon_for("music"), None);
         assert_eq!(
             find_icon(std::slice::from_ref(&dir), "vscode"),

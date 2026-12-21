@@ -28,7 +28,7 @@ pub struct Manifest {
 pub fn target(root: &Path, item: &Path, destination: &Path) -> PathBuf {
     let base = root
         .file_name()
-        .map_or_else(|| "Drive".into(), |n| n.to_string_lossy().into_owned());
+        .map_or_else(|| "驱动器".into(), |n| n.to_string_lossy().into_owned());
     let rest = item.strip_prefix(root).unwrap_or(item);
     destination.join(base).join(rest)
 }
@@ -40,7 +40,7 @@ pub fn move_item(from: &Path, to: &Path) -> io::Result<()> {
     if fs::symlink_metadata(to).is_ok() {
         return Err(io::Error::new(
             io::ErrorKind::AlreadyExists,
-            format!("{} already exists", to.display()),
+            format!("{} 已存在", to.display()),
         ));
     }
     if let Some(parent) = to.parent() {
@@ -122,7 +122,7 @@ pub fn put_back(manifest: &Manifest) -> (usize, Vec<String>) {
         match move_item(to, from) {
             Ok(()) => back += 1,
             Err(err) => {
-                errors.push(format!("{}: {err}", from.display()));
+                errors.push(format!("{}:{err}", from.display()));
                 left.push((from.clone(), to.clone()));
             }
         }
@@ -173,7 +173,7 @@ mod tests {
 
         // Copying (as across drives) checks and then removes the original.
         let copy_to = dir.join("copy/b.zip");
-        fs::create_dir_all(dir.join("copy")).unwrap();
+        fs::create_dir_all(dir.join("副本")).unwrap();
         copy_all(&root.join("Download/old/b.zip"), &copy_to).unwrap();
         assert_eq!(size_of(&copy_to).unwrap(), 3);
         let _ = fs::remove_dir_all(&dir);

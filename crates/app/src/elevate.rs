@@ -19,9 +19,9 @@ use freesize_core::access::{self, Rights};
 
 /// Button texts of the unreadable-folders card, which the controller tells
 /// apart.
-pub const SCAN_AS_ADMIN: &str = "Scan as administrator";
-pub const SCAN_AS_ROOT: &str = "Scan as root";
-pub const FULL_DISK_ACCESS: &str = "Open Full Disk Access";
+pub const SCAN_AS_ADMIN: &str = "以管理员身份扫描";
+pub const SCAN_AS_ROOT: &str = "以 root 扫描";
+pub const FULL_DISK_ACCESS: &str = "打开完全磁盘访问";
 
 /// What the Clean up tab offers under the folders a scan couldn't read.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -50,7 +50,7 @@ impl Offer {
 pub fn offer(rights: Rights, root: &Path, imported: bool) -> Offer {
     if imported {
         return Offer::none(
-            "This is a saved scan; whoever made it couldn't read these folders.".into(),
+            "这是保存的扫描;创建它的人无法读取这些文件夹。".into(),
         );
     }
     let beyond = access::beyond_reach().map_or(String::new(), |s| format!(" {s}"));
@@ -72,7 +72,7 @@ pub fn offer(rights: Rights, root: &Path, imported: bool) -> Offer {
                 ),
             ),
             _ => Offer::none(format!(
-                "This window runs as administrator and still couldn't read them.{beyond}"
+                "此窗口以管理员身份运行仍无法读取它们。{beyond}"
             )),
         };
     }
@@ -96,7 +96,7 @@ pub fn offer(rights: Rights, root: &Path, imported: bool) -> Offer {
                     root.display()
                 ),
             ),
-            _ => Offer::none("FreeSize runs as root and still couldn't read them.".into()),
+            _ => Offer::none("FreeSize 以 root 运行仍无法读取它们。".into()),
         };
     }
     match rights {
@@ -114,7 +114,7 @@ pub fn offer(rights: Rights, root: &Path, imported: bool) -> Offer {
              --export scan.json` and open the file here.",
             root.display()
         )),
-        _ => Offer::none("FreeSize runs as root and still couldn't read them.".into()),
+        _ => Offer::none("FreeSize 以 root 运行仍无法读取它们。".into()),
     }
 }
 
@@ -177,9 +177,9 @@ impl Exporting {
                 }
                 Ok(Some(status)) => Some(Err(match status.code() {
                     // pkexec: the password dialog was dismissed or refused.
-                    Some(126) | Some(127) => "not allowed".to_string(),
-                    Some(code) => format!("the scan ended with code {code}"),
-                    None => "the scan was stopped".to_string(),
+                    Some(126) | Some(127) => "未被允许".to_string(),
+                    Some(code) => format!("扫描以代码 {code} 结束"),
+                    None => "扫描已停止".to_string(),
                 })),
                 Err(err) => Some(Err(err.to_string())),
             }
@@ -187,7 +187,7 @@ impl Exporting {
         #[cfg(not(all(unix, not(target_os = "android"))))]
         {
             Some(Err(format!(
-                "{}: not on this platform",
+                "{}:不在此平台上",
                 self.file.display()
             )))
         }
@@ -202,7 +202,7 @@ pub fn start(action: &str, root: &Path) -> Result<Started, String> {
             relaunch_as_administrator(root).map(|()| Started::NewWindow)
         }
         SCAN_AS_ADMIN | SCAN_AS_ROOT => root_scan(root).map(Started::Exporting),
-        _ => Err("nothing to do".into()),
+        _ => Err("无事可做".into()),
     }
 }
 
@@ -217,7 +217,7 @@ fn open_full_disk_access() -> Result<(), String> {
     }
     #[cfg(not(target_os = "macos"))]
     {
-        Err("only on macOS".into())
+        Err("仅在 macOS 上".into())
     }
 }
 
@@ -266,13 +266,13 @@ fn relaunch_with(arguments: &str) -> Result<(), String> {
         // the UAC prompt) said no.
         match result as usize {
             n if n > 32 => Ok(()),
-            5 => Err("Windows didn't allow it".into()),
-            n => Err(format!("Windows couldn't start it (error {n})")),
+            5 => Err("Windows 未允许".into()),
+            n => Err(format!("Windows 无法启动它(错误 {n})")),
         }
     }
     #[cfg(not(windows))]
     {
-        Err("only on Windows".into())
+        Err("仅在 Windows 上".into())
     }
 }
 
@@ -290,9 +290,9 @@ fn root_scan(root: &Path) -> Result<Exporting, String> {
     #[cfg(all(unix, not(target_os = "android")))]
     {
         let dir = crate::growth::data_dir()
-            .ok_or("no folder to put the scan in")?
+            .ok_or("没有放置扫描的文件夹")?
             .join("root-scans");
-        std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        std::fs::create_dir_all(&dir).map_err(|e| format!("{}:{e}", dir.display()))?;
         if let Ok(old) = std::fs::read_dir(&dir) {
             for entry in old.flatten() {
                 let _ = std::fs::remove_file(entry.path());
@@ -333,7 +333,7 @@ fn root_scan(root: &Path) -> Result<Exporting, String> {
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .spawn()
-            .map_err(|e| format!("couldn't start the scan: {e}"))?;
+            .map_err(|e| format!("无法开始扫描:{e}"))?;
         Ok(Exporting {
             child,
             file,
@@ -342,7 +342,7 @@ fn root_scan(root: &Path) -> Result<Exporting, String> {
     }
     #[cfg(not(all(unix, not(target_os = "android"))))]
     {
-        Err("not on this platform".into())
+        Err("不在此平台上".into())
     }
 }
 

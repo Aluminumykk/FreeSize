@@ -167,7 +167,7 @@ impl Updater {
                 self.checking = Some(slot);
                 self.stage = Stage::Checking;
             }
-            Err(err) => self.stage = Stage::Failed(format!("couldn't start the check: {err}")),
+            Err(err) => self.stage = Stage::Failed(format!("无法开始检查:{err}")),
         }
     }
 
@@ -198,7 +198,7 @@ impl Updater {
                     .map(Ok)
                     .unwrap_or_else(|| {
                         update::check(transport.as_ref(), channel, update::CURRENT)?
-                            .ok_or_else(|| "no newer release is out".to_string())
+                            .ok_or_else(|| "没有更新的发行版".to_string())
                     })
                     .and_then(|release| install_release(transport.as_ref(), &release));
                 *worker.lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
@@ -210,7 +210,7 @@ impl Updater {
                     self.stage = Stage::Downloading(release);
                 }
             }
-            Err(err) => self.stage = Stage::Failed(format!("couldn't start the update: {err}")),
+            Err(err) => self.stage = Stage::Failed(format!("无法开始更新:{err}")),
         }
     }
 
@@ -235,7 +235,7 @@ impl Updater {
             self.stage = match result {
                 Ok(Some(release)) => Stage::Found(release),
                 Ok(None) => Stage::Idle,
-                Err(err) => Stage::Failed(format!("Couldn't check for updates: {err}")),
+                Err(err) => Stage::Failed(format!("无法检查更新:{err}")),
             };
             return (None, None);
         }
@@ -245,7 +245,7 @@ impl Updater {
                 Ok(Installed::Swapped(exe)) => {
                     self.stage = Stage::Idle;
                     (
-                        Some("Updated; FreeSize is starting again.".into()),
+                        Some("已更新;FreeSize 正在重新启动。".into()),
                         Some(exe),
                     )
                 }
@@ -254,8 +254,8 @@ impl Updater {
                     (Some(text), None)
                 }
                 Err(err) => {
-                    self.stage = Stage::Failed(format!("Couldn't update: {err}"));
-                    (Some(format!("Couldn't update: {err}")), None)
+                    self.stage = Stage::Failed(format!("无法更新:{err}"));
+                    (Some(format!("无法更新:{err}")), None)
                 }
             };
         }
@@ -266,13 +266,13 @@ impl Updater {
     pub fn rows(&self, now: i64) -> Vec<HomeRow> {
         let settings = &self.settings;
         let mut rows = vec![
-            heading("Updates", &format!("FreeSize {}", update::CURRENT), None),
+            heading("更新", &format!("FreeSize {}", update::CURRENT), None),
             crate::home::choice(
-                "Check for updates",
+                "检查更新",
                 "FreeSize asks GitHub once a day. Pre-releases are for the people who help \
                  test; they're signed like any release.",
                 MODE,
-                &["Off", "Releases", "Pre-releases too"],
+                &["关闭", "发行版", "同时包含预发布版"],
                 match (settings.check, settings.channel()) {
                     (false, _) => 0,
                     (true, Channel::Beta) => 2,
@@ -281,9 +281,9 @@ impl Updater {
             ),
         ];
         let install_label = if cfg!(target_os = "android") {
-            "Install"
+            "安装"
         } else {
-            "Update"
+            "更新"
         };
         let how = if cfg!(target_os = "android") {
             "FreeSize downloads it, checks the release key's signature, and hands it to \
@@ -293,13 +293,13 @@ impl Updater {
              and starts again."
         };
         match &self.stage {
-            Stage::Checking => rows.push(notice("Checking GitHub for a newer release…", "", None)),
+            Stage::Checking => rows.push(notice("正在 GitHub 上检查更新的版本…", "", None)),
             Stage::Found(release) => rows.push(notice(
                 &format!(
                     "FreeSize {} is out{}",
                     release.version,
                     if release.prerelease {
-                        " (pre-release)"
+                        "(预发布版)"
                     } else {
                         ""
                     }
@@ -309,47 +309,47 @@ impl Updater {
                     if release.signed() {
                         ""
                     } else {
-                        " This release carries no signature, so it has to be installed by hand."
+                        " 此发行版没有签名,需要手动安装。"
                     }
                 ),
                 Some(if release.signed() {
                     (install_label, INSTALL)
                 } else {
-                    ("Release notes", NOTES)
+                    ("发行说明", NOTES)
                 }),
             )),
             Stage::Downloading(release) => rows.push(notice(
-                &format!("Downloading FreeSize {}…", release.version),
-                "It's checked against the signed sums before anything is installed.",
+                &format!("正在下载 FreeSize {}…", release.version),
+                "安装前会根据签名校验和进行检查。",
                 None,
             )),
             Stage::Failed(err) => rows.push(notice(
-                "Updating didn't work",
+                "更新未成功",
                 err,
-                Some(("Try again", CHECK)),
+                Some(("重试", CHECK)),
             )),
             Stage::Idle => {
                 if let Some(hub) = &self.from_hub {
                     rows.push(notice(
-                        &format!("Your Hub says FreeSize {} is out", hub.version),
+                        &format!("你的 Hub 说 FreeSize {} 已发布", hub.version),
                         how,
                         Some((install_label, INSTALL)),
                     ));
                 } else if settings.check {
                     rows.push(notice(
-                        "Up to date",
+                        "已是最新",
                         &if settings.checked == 0 {
-                            "FreeSize asks GitHub once a day.".to_string()
+                            "FreeSize 每天询问 GitHub 一次。".to_string()
                         } else {
                             format!(
-                                "FreeSize asks GitHub once a day; last {}.",
+                                "FreeSize 每天询问 GitHub 一次;上次:{}。",
                                 crate::insights::ago(
                                     now.max(0) as u64,
                                     settings.checked.max(0) as u64
                                 )
                             )
                         },
-                        Some(("Check now", CHECK)),
+                        Some(("立即检查", CHECK)),
                     ));
                 }
             }
@@ -360,7 +360,7 @@ impl Updater {
 
 /// Fetches a release's file for this platform, verifies it and installs it.
 fn install_release(transport: &dyn Transport, release: &Release) -> Result<Installed, String> {
-    let name = update::asset_name().ok_or("no release is built for this platform")?;
+    let name = update::asset_name().ok_or("此平台没有构建的发行版")?;
     let sums = update::verified_sums(transport, release)?;
     let bytes = update::download(transport, release, &sums, name)?;
     install_bytes(release, name, &bytes)
@@ -387,12 +387,12 @@ fn install_bytes(_release: &Release, name: &str, bytes: &[u8]) -> Result<Install
 #[cfg(target_os = "android")]
 fn install_bytes(release: &Release, _name: &str, bytes: &[u8]) -> Result<Installed, String> {
     let dir = crate::locations::default_path().join(crate::cleanup::SAVED_APKS);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("{}:{e}", dir.display()))?;
     let file = dir.join(format!("FreeSize {}.apk", release.version));
-    std::fs::write(&file, bytes).map_err(|e| format!("{}: {e}", file.display()))?;
+    std::fs::write(&file, bytes).map_err(|e| format!("{}:{e}", file.display()))?;
     match crate::android::install_apk(&file) {
         Ok(()) => Ok(Installed::Saved(format!(
-            "FreeSize {} is verified and saved in {}; Android's installer is asking.",
+            "FreeSize {} 已验证并保存到 {};Android 的安装器正在询问。",
             release.version,
             crate::cleanup::SAVED_APKS
         ))),
@@ -427,7 +427,7 @@ pub fn relaunch(exe: &std::path::Path) -> Result<(), String> {
     #[cfg(target_os = "android")]
     {
         let _ = (exe, Duration::ZERO);
-        Err("not on Android".into())
+        Err("不在 Android 上".into())
     }
 }
 
@@ -482,7 +482,7 @@ mod tests {
         }
         assert!(matches!(u.stage, Stage::Failed(_)), "{:?}", u.stage);
         assert_eq!(u.rows(1_000_000)[1].chosen, 1);
-        assert_eq!(u.rows(1_000_000)[2].action.as_str(), "Try again");
+        assert_eq!(u.rows(1_000_000)[2].action.as_str(), "重试");
         u.set_mode(2, 1_000_001);
         assert_eq!(u.settings.channel(), Channel::Beta);
         assert_eq!(u.rows(1_000_001)[1].chosen, 2);

@@ -138,7 +138,7 @@ fn files_by_age_and_size() {
 
     let ages = age_bins(&tree, tree.root(), SizeMode::Logical, now);
     let labels: Vec<(&str, u64)> = ages.iter().map(|b| (b.label.as_str(), b.files)).collect();
-    assert_eq!(labels, [("2026", 1), ("2024", 1), ("Before 2017", 1)]);
+    assert_eq!(labels, [("2026", 1), ("2024", 1), ("2017 之前", 1)]);
     let old = largest_files_where(&tree, tree.root(), SizeMode::Logical, 10, |id| {
         let m = tree.node(id).modified;
         ages[2].from <= m && m < ages[2].to

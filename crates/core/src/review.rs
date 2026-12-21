@@ -59,22 +59,22 @@ pub fn important(name: &str, path: &str) -> Option<&'static str> {
     let path = path.to_ascii_lowercase().replace('\\', "/");
     match ext.as_str() {
         "kdbx" | "kdb" | "opvault" | "agilekeychain" | "1pif" | "1pux" | "psafe3" | "keychain"
-        | "keychain-db" => return Some("Password vault"),
+        | "keychain-db" => return Some("密码库"),
         "pem" | "key" | "p12" | "pfx" | "ppk" | "asc" | "gpg" | "pgp" | "crt" | "cer" | "der"
-        | "jks" | "keystore" | "ovpn" | "kdbx-key" => return Some("Key or certificate"),
-        "wallet" => return Some("Crypto wallet"),
-        "pst" | "ost" | "mbox" | "eml" | "msg" | "olm" | "emlx" => return Some("Email"),
+        | "jks" | "keystore" | "ovpn" | "kdbx-key" => return Some("密钥或证书"),
+        "wallet" => return Some("加密钱包"),
+        "pst" | "ost" | "mbox" | "eml" | "msg" | "olm" | "emlx" => return Some("电子邮件"),
         "qbw" | "qbb" | "qbm" | "qdf" | "qif" | "ofx" | "qfx" | "gnucash" | "mny" | "tax" => {
-            return Some("Tax or accounting");
+            return Some("税务或会计");
         }
         _ => {}
     }
     // TurboTax and similar keep the year in the extension: .tax2019.
     if ext.starts_with("tax") && ext[3..].chars().all(|c| c.is_ascii_digit()) && ext.len() > 3 {
-        return Some("Tax or accounting");
+        return Some("税务或会计");
     }
     if matches!(lower.as_str(), "wallet.dat" | "default_wallet") || lower.starts_with("utc--") {
-        return Some("Crypto wallet");
+        return Some("加密钱包");
     }
     if matches!(
         lower.as_str(),
@@ -82,20 +82,20 @@ pub fn important(name: &str, path: &str) -> Option<&'static str> {
     ) || (lower.starts_with("bitwarden_export") && ext == "json")
     {
         return if lower.starts_with("bitwarden") {
-            Some("Password vault")
+            Some("密码库")
         } else {
-            Some("Key or certificate")
+            Some("密钥或证书")
         };
     }
     match group_of(&lower) {
         Group::Documents => Some(
             if matches!(ext.as_str(), "xls" | "xlsx" | "ods" | "numbers" | "csv") {
-                "Spreadsheet"
+                "电子表格"
             } else {
-                "Document"
+                "文档"
             },
         ),
-        Group::Photos if camera_photo(&lower, &path) => Some("Camera photo"),
+        Group::Photos if camera_photo(&lower, &path) => Some("相机照片"),
         _ => None,
     }
 }
@@ -253,49 +253,49 @@ mod tests {
         assert_eq!(group_of("a.exe"), Group::Other);
         assert_eq!(
             important("vault.kdbx", "/b/vault.kdbx"),
-            Some("Password vault")
+            Some("密码库")
         );
         assert_eq!(
             important("id_ed25519", "/b/.ssh/id_ed25519"),
-            Some("Key or certificate")
+            Some("密钥或证书")
         );
         assert_eq!(
             important("wallet.dat", "/b/wallet.dat"),
-            Some("Crypto wallet")
+            Some("加密钱包")
         );
         assert_eq!(
             important("Return.tax2019", "/b/Return.tax2019"),
-            Some("Tax or accounting")
+            Some("税务或会计")
         );
-        assert_eq!(important("Outlook.pst", "/b/Outlook.pst"), Some("Email"));
+        assert_eq!(important("Outlook.pst", "/b/Outlook.pst"), Some("电子邮件"));
         assert_eq!(
             important("budget.xlsx", "/b/budget.xlsx"),
-            Some("Spreadsheet")
+            Some("电子表格")
         );
-        assert_eq!(important("letter.pdf", "/b/letter.pdf"), Some("Document"));
+        assert_eq!(important("letter.pdf", "/b/letter.pdf"), Some("文档"));
         assert_eq!(
             important("IMG_1234.JPG", "/b/IMG_1234.JPG"),
-            Some("Camera photo")
+            Some("相机照片")
         );
         assert_eq!(
             important("PXL_20240101_101010.jpg", "/x/p.jpg"),
-            Some("Camera photo")
+            Some("相机照片")
         );
         assert_eq!(
             important("20230405_121314.jpg", "/x/a.jpg"),
-            Some("Camera photo")
+            Some("相机照片")
         );
         assert_eq!(
             important("x.png", "C:\\Backup\\DCIM\\x.png"),
-            Some("Camera photo")
+            Some("相机照片")
         );
         assert_eq!(important("logo.png", "/b/logo.png"), None);
         assert_eq!(important("setup.exe", "/b/setup.exe"), None);
         assert_eq!(
             important("taxi.tax", "/b/taxi.tax"),
-            Some("Tax or accounting")
+            Some("税务或会计")
         );
-        assert_eq!(important("taxes.txt", "/b/taxes.txt"), Some("Document"));
+        assert_eq!(important("taxes.txt", "/b/taxes.txt"), Some("文档"));
     }
 
     #[test]
@@ -316,7 +316,7 @@ mod tests {
         let tree = scan(root, &ScanOptions::default(), &ScanProgress::new())
             .unwrap()
             .tree;
-        let backup = crate::snapshot::find(&tree, "Backup").unwrap();
+        let backup = crate::snapshot::find(&tree, "备份").unwrap();
         assert_eq!(files(&tree, backup, SizeMode::Logical).len(), 4);
         let candidates = copy_candidates(&tree, backup);
         assert_eq!(candidates.files(), 2);

@@ -172,10 +172,10 @@ impl Record {
 
     pub fn save(&self, path: &Path) -> Result<(), String> {
         if let Some(dir) = path.parent() {
-            fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+            fs::create_dir_all(dir).map_err(|e| format!("{}:{e}", dir.display()))?;
         }
         let text = serde_json::to_string_pretty(self).map_err(|e| e.to_string())?;
-        fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
+        fs::write(path, text).map_err(|e| format!("{}:{e}", path.display()))
     }
 }
 
@@ -358,7 +358,7 @@ const SYSTEM_IDS: &[&str] = &["com.apple.", "group.com.apple."];
 
 /// A folder's name as a key: lower case, letters and digits only, without
 /// versions, architectures and anything in brackets. "Mozilla Firefox
-/// (x64 en-US)" and "mozilla-firefox" both become `mozillafirefox`.
+/// (x64 en-US)" 和 "mozilla-firefox" both become `mozillafirefox`.
 pub fn key(name: &str) -> String {
     let mut text = name.to_lowercase();
     for suffix in [".savedstate", ".plist"] {
@@ -951,7 +951,7 @@ mod macos {
             PathBuf::from("/System/Applications/Utilities"),
         ];
         if let Some(home) = std::env::home_dir() {
-            dirs.push(home.join("Applications"));
+            dirs.push(home.join("应用程序"));
         }
         for dir in dirs {
             let Ok(entries) = fs::read_dir(dir) else {
@@ -1087,7 +1087,7 @@ mod tests {
         assert_eq!(key("Python 3.12.1 (64-bit)"), "python");
         assert_eq!(key("Visual Studio Code (User)"), "visualstudiocode");
         assert_eq!(key("com.spotify.client.savedState"), "comspotifyclient");
-        assert_eq!(key("Code"), "code");
+        assert_eq!(key("代码"), "code");
         assert!(!usable(&key("gh")));
         assert!(!usable("123"));
         assert_eq!(vendor_of("com.docker.helper"), Some("com.docker"));
@@ -1120,7 +1120,7 @@ mod tests {
                 programs.push(Program::new("deb:htop", "htop"));
                 programs.push(Program::new("deb:dconf", "dconf"));
             }
-            programs.push(Program::new("flatpak:org.gnome.Maps", "Maps"));
+            programs.push(Program::new("flatpak:org.gnome.Maps", "地图"));
             programs.push(Program::new("snap:spotify", "spotify"));
             programs
         };
@@ -1184,7 +1184,7 @@ mod tests {
                 "snap/gone-snap"
             ]
         );
-        let code_item = items.iter().find(|i| i.path.ends_with("Code")).unwrap();
+        let code_item = items.iter().find(|i| i.path.ends_with("代码")).unwrap();
         assert_eq!(
             code_item.note,
             format!("Visual Studio Code, installed until {}", date(now()))
@@ -1395,7 +1395,7 @@ mod tests {
         .unwrap();
         assert_eq!(code.id, "desktop:code");
         assert_eq!(code.name, "Visual Studio Code");
-        assert_eq!(code.names, ["code", "Code", "code"]);
+        assert_eq!(code.names, ["code", "代码", "code"]);
         let firefox = desktop_entry(
             Path::new("/x/org.mozilla.firefox.desktop"),
             "[Desktop Entry]\nName=Firefox\nExec=firefox %u\n",

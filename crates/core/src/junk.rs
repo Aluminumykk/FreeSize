@@ -65,7 +65,7 @@ impl Category {
         match self {
             Category::System => "System",
             Category::Browsers => "Browsers",
-            Category::Apps => "Apps",
+            Category::Apps => "应用",
             Category::Games => "Games",
             Category::Developer => "Developer tools",
             Category::Trash => "Trash and downloads",
@@ -163,7 +163,7 @@ pub struct Rule {
     /// Stable id the Hub and the command line use, e.g. `chrome-cache`.
     pub id: &'static str,
     pub category: Category,
-    /// "Chrome's cache".
+    /// "Chrome 的缓存".
     pub title: &'static str,
     /// What happens after cleaning: "Pages load from the internet again
     /// the first time; you stay signed in."
@@ -1197,7 +1197,7 @@ static WINDOWS: &[Rule] = &[
         rule(
             "explorer-thumbnails",
             Category::System,
-            "Thumbnail cache",
+            "缩略图缓存",
             "Explorer's previews of pictures and videos. Explorer keeps them open, so \
              Windows clears them from its Storage settings; they're made again as you \
              browse.",
@@ -1232,7 +1232,7 @@ static WINDOWS: &[Rule] = &[
         rule(
             "chrome-cache",
             Category::Browsers,
-            "Chrome's cache",
+            "Chrome 的缓存",
             "Pages load from the internet again the first time; you stay signed in.",
             true,
             Safety::Safe,
@@ -1721,7 +1721,7 @@ static WINDOWS: &[Rule] = &[
     rule(
         "old-downloads",
         Category::Trash,
-        "Old downloads",
+        "旧的下载",
         "Files in Downloads not changed for 3 months. Look through them: some may be \
          the only copy.",
         false,
@@ -1736,7 +1736,7 @@ static WINDOWS: &[Rule] = &[
     rule(
         "screen-recordings",
         Category::Trash,
-        "Screen recordings",
+        "屏幕录制",
         "Recordings from the Game Bar older than a month. They add up fast; keep the \
          ones you want.",
         false,
@@ -1768,7 +1768,7 @@ static MACOS: &[Rule] = &[
                 &["$VAR/log/system.log"],
             ),
         ),
-        "System Settings → General → Software Update",
+        "系统设置 → 通用 → 软件更新",
     ),
     rule(
         "ios-backups",
@@ -1790,7 +1790,7 @@ static MACOS: &[Rule] = &[
         rule(
             "chrome-cache",
             Category::Browsers,
-            "Chrome's cache",
+            "Chrome 的缓存",
             "Pages load from the internet again the first time; you stay signed in.",
             true,
             Safety::Safe,
@@ -2260,7 +2260,7 @@ static MACOS: &[Rule] = &[
     rule(
         "trash",
         Category::Trash,
-        "Trash",
+        "回收站",
         "Files you deleted. Emptying it is for good.",
         false,
         Safety::Safe,
@@ -2286,7 +2286,7 @@ static MACOS: &[Rule] = &[
     rule(
         "old-downloads",
         Category::Trash,
-        "Old downloads",
+        "旧的下载",
         "Files in Downloads not changed for 3 months. Look through them: some may be \
          the only copy.",
         false,
@@ -2301,7 +2301,7 @@ static MACOS: &[Rule] = &[
     rule(
         "screen-recordings",
         Category::Trash,
-        "Screen recordings",
+        "屏幕录制",
         "Recordings saved on the Desktop by the screenshot tool, older than a month. \
          They add up fast; keep the ones you want.",
         false,
@@ -2320,7 +2320,7 @@ static MACOS: &[Rule] = &[
     rule(
         "user-caches",
         Category::System,
-        "App caches",
+        "应用缓存",
         "Each app's cache folder in Library/Caches. Apps make them again; one that's \
          open may need a restart afterwards.",
         true,
@@ -2357,7 +2357,7 @@ static LINUX: &[Rule] = &[
     rule(
         "thumbnails",
         Category::System,
-        "Thumbnail cache",
+        "缩略图缓存",
         "Previews of pictures and videos; file managers make them again as you browse.",
         true,
         Safety::Safe,
@@ -2456,7 +2456,7 @@ static LINUX: &[Rule] = &[
         rule(
             "chrome-cache",
             Category::Browsers,
-            "Chrome's cache",
+            "Chrome 的缓存",
             "Pages load from the internet again the first time; you stay signed in.",
             true,
             Safety::Safe,
@@ -2788,7 +2788,7 @@ static LINUX: &[Rule] = &[
     rule(
         "trash",
         Category::Trash,
-        "Trash",
+        "回收站",
         "Files you deleted. Emptying it is for good.",
         false,
         Safety::Safe,
@@ -2831,7 +2831,7 @@ static LINUX: &[Rule] = &[
     rule(
         "old-downloads",
         Category::Trash,
-        "Old downloads",
+        "旧的下载",
         "Files in Downloads not changed for 3 months. Look through them: some may be \
          the only copy.",
         false,
@@ -2846,7 +2846,7 @@ static LINUX: &[Rule] = &[
     rule(
         "screen-recordings",
         Category::Trash,
-        "Screen recordings",
+        "屏幕录制",
         "Screencasts older than a month. They add up fast; keep the ones you want.",
         false,
         Safety::CheckFirst,
@@ -2878,7 +2878,7 @@ static ANDROID: &[Rule] = &[
     rule(
         "old-downloads",
         Category::Trash,
-        "Old downloads",
+        "旧的下载",
         "Files in Download not changed for 3 months. Look through them: some may be the \
          only copy.",
         false,
@@ -2896,7 +2896,7 @@ static ANDROID: &[Rule] = &[
     rule(
         "screen-recordings",
         Category::Trash,
-        "Screen recordings",
+        "屏幕录制",
         "Recordings older than a month. They add up fast; keep the ones you want.",
         false,
         Safety::CheckFirst,
@@ -2918,7 +2918,7 @@ static ANDROID: &[Rule] = &[
         rule(
             "empty-folders",
             Category::Trash,
-            "Empty folders",
+            "空文件夹",
             "Folders with nothing in them, left by removed apps and old downloads. They \
              take no space, only clutter.",
             false,

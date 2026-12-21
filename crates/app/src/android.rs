@@ -1,10 +1,10 @@
 //! Android platform glue, through JNI.
 //!
 //! - Storage access: on Android 11+ an app only sees all of shared storage
-//!   after the user turns on "All files access" for it. On Android 10 and
+//!   after the user turns on "所有文件访问权限" for it. On Android 10 and
 //!   older the classic READ_EXTERNAL_STORAGE runtime permission is enough.
 //! - App storage: other apps' private data can't be read as files, but
-//!   StorageStatsManager reports its size once the user grants "Usage access".
+//!   StorageStatsManager reports its size once the user grants "使用情况访问".
 //!   The same permission lets UsageStatsManager say when each app was last
 //!   used.
 
@@ -71,7 +71,7 @@ pub fn log(message: &str) {
 pub fn install_panic_hook() {
     let default = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        write_log(LOG_ERROR, &format!("panic: {info}"));
+        write_log(LOG_ERROR, &format!("panic:{info}"));
         default(info);
     }));
 }
@@ -149,7 +149,7 @@ pub fn schedule_hub_job() {
         Ok(())
     });
     if let Err(err) = result {
-        log(&format!("could not schedule the Hub job: {err}"));
+        log(&format!("无法安排 Hub 任务:{err}"));
     }
 }
 
@@ -166,7 +166,7 @@ pub fn cancel_hub_job() {
         Ok(())
     });
     if let Err(err) = result {
-        log(&format!("could not cancel the Hub job: {err}"));
+        log(&format!("无法取消 Hub 任务:{err}"));
     }
 }
 
@@ -187,7 +187,7 @@ pub fn hub_notices(json: &str) {
         Ok(())
     });
     if let Err(err) = result {
-        log(&format!("could not show the Hub's notices: {err}"));
+        log(&format!("无法显示 Hub 的通知:{err}"));
     }
 }
 
@@ -224,7 +224,7 @@ pub fn request_notifications() {
         Ok(())
     });
     if let Err(err) = result {
-        log(&format!("could not ask for notifications: {err}"));
+        log(&format!("无法请求通知:{err}"));
     }
 }
 
@@ -317,7 +317,7 @@ pub fn request_storage_access() {
         }
     });
     if let Err(err) = result {
-        log(&format!("could not request storage access: {err}"));
+        log(&format!("无法请求存储访问:{err}"));
     }
 }
 
@@ -439,7 +439,7 @@ fn long_method(
     Ok(u64::try_from(value).unwrap_or(0))
 }
 
-/// Whether the user granted "Usage access", which StorageStatsManager needs
+/// Whether the user granted "使用情况访问", which StorageStatsManager needs
 /// to report other apps' storage.
 pub fn has_usage_access() -> bool {
     let result = with_activity(|env, activity| {
@@ -477,7 +477,7 @@ pub fn has_usage_access() -> bool {
     result.unwrap_or(false)
 }
 
-/// Opens the "Usage access" settings screen.
+/// Opens the "使用情况访问" settings screen.
 pub fn request_usage_access() {
     let result = with_activity(|env, activity| {
         open_settings(
@@ -488,7 +488,7 @@ pub fn request_usage_access() {
         )
     });
     if let Err(err) = result {
-        log(&format!("could not open usage access settings: {err}"));
+        log(&format!("无法打开使用情况访问设置:{err}"));
     }
 }
 
@@ -506,7 +506,7 @@ pub fn open_app_settings(package: &str) {
         )
     });
     if let Err(err) = result {
-        log(&format!("could not open app settings: {err}"));
+        log(&format!("无法打开应用设置:{err}"));
     }
 }
 
@@ -525,7 +525,7 @@ pub fn open_own_app_settings() {
         )
     });
     if let Err(err) = result {
-        log(&format!("could not open FreeSize's app settings: {err}"));
+        log(&format!("无法打开 FreeSize 的应用设置:{err}"));
     }
 }
 
@@ -590,7 +590,7 @@ pub fn uninstall(package: &str) {
         start_activity(env, activity, "android.intent.action.DELETE", &uri)
     });
     if let Err(err) = result {
-        log(&format!("could not start uninstalling: {err}"));
+        log(&format!("无法开始卸载:{err}"));
     }
 }
 
@@ -644,14 +644,14 @@ fn open_market(market: &str, web: &str, store: Option<&str>) {
         view_url(env, activity, web, None)
     });
     if let Err(err) = result {
-        log(&format!("could not open the store: {err}"));
+        log(&format!("无法打开商店:{err}"));
     }
 }
 
 /// Opens a web page in the browser.
 pub fn open_url(url: &str) -> Result<(), String> {
     with_activity(|env, activity| view_url(env, activity, url, None))
-        .map_err(|err| format!("couldn't open {url}: {err}"))
+        .map_err(|err| format!("无法打开 {url}:{err}"))
 }
 
 /// Hands a verified APK in shared storage to Android's package installer,
@@ -665,7 +665,7 @@ pub fn install_apk(file: &std::path::Path) -> Result<(), String> {
             Opened::Indexing => std::thread::sleep(std::time::Duration::from_millis(500)),
         }
     }
-    Err("Android hasn't indexed the file yet".into())
+    Err("Android 尚未索引此文件".into())
 }
 
 /// Opens an app's page in the store that installed it.
@@ -710,7 +710,7 @@ pub fn clear_all_cache() -> bool {
         Ok(())
     });
     if let Err(err) = result {
-        log(&format!("no clear-cache dialog: {err}"));
+        log(&format!("没有清除缓存对话框:{err}"));
         let fallback = with_activity(|env, activity| {
             start_activity(
                 env,
@@ -720,7 +720,7 @@ pub fn clear_all_cache() -> bool {
             )
         });
         if let Err(err) = fallback {
-            log(&format!("could not open storage settings: {err}"));
+            log(&format!("无法打开存储设置:{err}"));
         }
         return false;
     }
@@ -1072,13 +1072,13 @@ fn protected_packages(
             "android.intent.action.MAIN",
             "android.intent.category.HOME",
             None,
-            "your home screen app",
+            "你的主屏应用",
         ),
         (
             "android.intent.action.VIEW",
             "android.intent.category.BROWSABLE",
             Some("https://example.com"),
-            "your browser",
+            "你的浏览器",
         ),
     ];
     for (action, category, url, reason) in defaults {
@@ -1100,7 +1100,7 @@ fn protected_packages(
         java_string_opt(env, package)
     });
     if let Some(Some(package)) = sms {
-        found.insert(package, "your messaging app");
+        found.insert(package, "你的消息应用");
     }
     let dialer = optional(env, |env| {
         let telecom = system_service(env, activity, "telecom")?;
@@ -1115,14 +1115,14 @@ fn protected_packages(
         java_string_opt(env, package)
     });
     if let Some(Some(package)) = dialer {
-        found.insert(package, "your phone app");
+        found.insert(package, "你的电话应用");
     }
     let settings = [
-        ("enabled_input_methods", "a keyboard"),
-        ("enabled_accessibility_services", "an accessibility service"),
+        ("enabled_input_methods", "键盘"),
+        ("enabled_accessibility_services", "无障碍服务"),
         (
             "enabled_notification_listeners",
-            "reading your notifications, as watch apps do",
+            "读取你的通知,像手表应用那样",
         ),
     ];
     for (name, reason) in settings {
@@ -1134,7 +1134,7 @@ fn protected_packages(
     }
     if let Some(admins) = optional(env, |env| device_admins(env, activity)) {
         for package in admins {
-            found.entry(package).or_insert("a device admin app");
+            found.entry(package).or_insert("设备管理器应用");
         }
     }
     found
@@ -1369,7 +1369,7 @@ pub fn media_rows() -> Vec<(String, u64, PathBuf)> {
             .filter_map(|(owner, size, path)| Some((owner?, size, path)))
             .collect(),
         Err(err) => {
-            log(&format!("could not read the media index: {err}"));
+            log(&format!("无法读取媒体索引:{err}"));
             Vec::new()
         }
     }
@@ -1393,7 +1393,7 @@ pub fn trash() -> Option<Junk> {
     let rows = match result {
         Ok(rows) => rows,
         Err(err) => {
-            log(&format!("could not read the trash: {err}"));
+            log(&format!("无法读取回收站:{err}"));
             return None;
         }
     };
@@ -1415,7 +1415,7 @@ pub fn trash() -> Option<Junk> {
 
 /// The Java exception pending on this thread, as text, cleared; or the
 /// JNI error when there's none. Android's own messages say what it
-/// refused, which "Java exception was thrown" doesn't.
+/// refused, which "抛出了 Java 异常" doesn't.
 fn java_error(env: &mut Env, err: &jni::errors::Error) -> String {
     let Some(thrown) = env.exception_occurred() else {
         return err.to_string();
@@ -1585,7 +1585,7 @@ fn trashed_items(wanted: &std::collections::HashSet<&PathBuf>) -> Result<Vec<Tra
     });
     result.map_err(|err| {
         format!(
-            "could not read the trash: {}",
+            "无法读取回收站:{}",
             failure.unwrap_or(err.to_string())
         )
     })
@@ -1618,7 +1618,7 @@ fn delete_directly(items: &[&Trashed]) -> Vec<i64> {
         match deleted {
             Ok(n) if n > 0 => gone.push(item.id),
             Ok(_) => {}
-            Err(err) => log(&format!("could not delete {}: {err}", item.path.display())),
+            Err(err) => log(&format!("无法删除 {}:{err}", item.path.display())),
         }
     }
     gone
@@ -1626,7 +1626,7 @@ fn delete_directly(items: &[&Trashed]) -> Vec<i64> {
 
 /// Empties Android's trash of `paths` (Android 11+). The trashed files
 /// belong to Android's media store, which lets no other app move them
-/// ("Operation not permitted", even with All files access), so photos,
+/// ("操作未被允许", even with All files access), so photos,
 /// videos and music go through the store's own delete request, which
 /// takes them by their address in their own collection: Android shows one
 /// dialog naming them, and deletes them for good once it's confirmed.
@@ -1638,12 +1638,12 @@ pub fn empty_trash(paths: &[PathBuf]) -> Result<(u64, u64), String> {
     use std::time::{Duration, Instant};
 
     if sdk() < 30 {
-        return Err("Android's trash needs Android 11 or newer".into());
+        return Err("Android 的回收站需要 Android 11 或更新".into());
     }
     let wanted: HashSet<&PathBuf> = paths.iter().collect();
     let before = trashed_items(&wanted)?;
     if before.is_empty() {
-        return Err("nothing of that is in Android's trash any more".into());
+        return Err("其中没有内容还在 Android 回收站里".into());
     }
     let (media, other): (Vec<&Trashed>, Vec<&Trashed>) = before
         .iter()
@@ -1723,7 +1723,7 @@ pub fn empty_trash(paths: &[PathBuf]) -> Result<(u64, u64), String> {
             }
             Err(err) => {
                 let reason = failure.unwrap_or(err.to_string());
-                log(&format!("no delete dialog for the trash: {reason}"));
+                log(&format!("回收站没有删除对话框:{reason}"));
                 // Some Android versions let an app with All files access
                 // delete media directly instead.
                 gone.extend(delete_directly(&media));
@@ -1748,8 +1748,8 @@ pub fn empty_trash(paths: &[PathBuf]) -> Result<(u64, u64), String> {
         .collect();
     if done.is_empty() {
         return Err(match refused {
-            Some(reason) => format!("Android refused to delete them: {reason}"),
-            None => "Android's dialog wasn't confirmed, so the trash is as it was".into(),
+            Some(reason) => format!("Android 拒绝删除它们:{reason}"),
+            None => "Android 的对话框未确认,回收站保持原样".into(),
         });
     }
     Ok((done.iter().map(|item| item.size).sum(), done.len() as u64))
@@ -1840,7 +1840,7 @@ pub fn collect_app_report() -> Result<AppReport, String> {
                 }
                 Err(err) => {
                     env.exception_clear();
-                    log(&format!("skipping app {index}: {err}"));
+                    log(&format!("跳过应用 {index}:{err}"));
                 }
             }
         }
@@ -2128,7 +2128,7 @@ pub fn open_file(path: &std::path::Path) -> Result<Opened, String> {
         });
         row
     })
-    .map_err(|err| format!("couldn't look the file up: {err}"))?;
+    .map_err(|err| format!("无法查找该文件:{err}"))?;
 
     let Some((id, mime)) = found else {
         let result = with_activity(|env, activity| {
@@ -2148,7 +2148,7 @@ pub fn open_file(path: &std::path::Path) -> Result<Opened, String> {
         });
         return match result {
             Ok(()) => Ok(Opened::Indexing),
-            Err(err) => Err(format!("Android couldn't index the file: {err}")),
+            Err(err) => Err(format!("Android 无法索引此文件:{err}")),
         };
     };
 
@@ -2238,7 +2238,7 @@ pub fn open_file(path: &std::path::Path) -> Result<Opened, String> {
         Ok(())
     })
     .map(|()| Opened::Shown)
-    .map_err(|_| "No app on this phone opens this kind of file.".to_string())
+    .map_err(|_| "此手机上没有应用可以打开此类文件。".to_string())
 }
 
 /// Icons are drawn at this size for the map and bubble views.
@@ -2277,7 +2277,7 @@ pub fn app_icons(apps: &[(String, String)]) -> HashMap<String, Arc<Pixels>> {
                     cache.insert(package, (version, Arc::new(pixels)));
                 }
             }
-            Err(err) => log(&format!("could not draw app icons: {err}")),
+            Err(err) => log(&format!("无法绘制应用图标:{err}")),
         }
     }
     apps.iter()
@@ -2402,7 +2402,7 @@ impl freesize_agent::Transport for JavaTransport {
                 Ok(answer) => Ok(Ok(answer)),
                 // Java's own reason, like "Cleartext HTTP traffic to … not
                 // permitted" or "failed to connect to …", instead of jni's
-                // "Java exception was thrown".
+                // "抛出了 Java 异常".
                 Err(jni::errors::Error::JavaException) => Ok(Err(java_reason(env))),
                 Err(err) => Err(err),
             }
@@ -2435,10 +2435,10 @@ fn java_reason(env: &mut Env) -> String {
             if msg.is_empty() || msg == "null" {
                 name
             } else {
-                format!("{msg} ({name})")
+                format!("{msg}({name})")
             }
         }
-        _ => "Java exception was thrown".into(),
+        _ => "抛出了 Java 异常".into(),
     }
 }
 
@@ -2754,7 +2754,7 @@ pub fn device_name() -> String {
             .l()?;
         java_string(env, model)
     })
-    .unwrap_or_else(|_| "Android phone".into())
+    .unwrap_or_else(|_| "Android 手机".into())
 }
 
 /// "Android 16".

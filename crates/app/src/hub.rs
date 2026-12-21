@@ -253,7 +253,7 @@ impl Hub {
             Ok(state) => state,
             Err(err) => {
                 let _ = events_tx.send(Event::Status(format!(
-                    "Couldn't read the Hub pairing: {err}"
+                    "无法读取 Hub 配对:{err}"
                 )));
                 None
             }
@@ -406,7 +406,7 @@ pub fn device_info(name: &str, os: &str, state: Option<&AgentState>) -> DeviceIn
         platform,
         os: os.to_string(),
         hostname: freesize_agent::hostname(),
-        app: format!("FreeSize app {}", env!("CARGO_PKG_VERSION")),
+        app: format!("FreeSize 应用 {}", env!("CARGO_PKG_VERSION")),
         actions: if platform == Platform::Android {
             vec![
                 ActionKind::Delete,
@@ -516,7 +516,7 @@ impl Worker {
             .spawn(move || poller.run())
             .is_err()
         {
-            self.tell(Event::Status("Couldn't start talking to the Hub".into()));
+            self.tell(Event::Status("无法与 Hub 开始通信".into()));
             return;
         }
         WORKER_ACTIVE.store(true, Ordering::SeqCst);
@@ -540,7 +540,7 @@ impl Worker {
                     if !connected {
                         connected = true;
                         if let Some(state) = self.snapshot() {
-                            self.tell(Event::Status(format!("Connected to {}", state.hub_name)));
+                            self.tell(Event::Status(format!("已连接到 {}", state.hub_name)));
                             // What couldn't be sent while the Hub was out
                             // of reach.
                             send_pending(&Client::new(&state, &*self.transport), &self.path);
@@ -556,7 +556,7 @@ impl Worker {
                     }
                     if let Some(state) = self.snapshot() {
                         self.tell(Event::Status(format!(
-                            "Can't reach {}: {err}",
+                            "无法到达 {}:{err}",
                             state.hub_name
                         )));
                     }
@@ -575,7 +575,7 @@ impl Worker {
                 save_pending(&self.path, report);
             }
             self.tell(Event::Status(format!(
-                "Couldn't report to {}: {err}",
+                "无法向 {} 报告:{err}",
                 state.hub_name
             )));
         }
@@ -599,10 +599,10 @@ impl Worker {
                 let hub = state.hub.clone();
                 *self.state.lock().unwrap_or_else(|e| e.into_inner()) = Some(state);
                 self.save();
-                self.tell(Event::Status(format!("Connected to {hub} over HTTPS")));
+                self.tell(Event::Status(format!("已通过 HTTPS 连接到 {hub}")));
             }
             Ok(false) => {}
-            Err(err) => self.tell(Event::Status(format!("The Hub asked to move: {err}"))),
+            Err(err) => self.tell(Event::Status(format!("Hub 要求移动:{err}"))),
         }
     }
 
@@ -646,16 +646,16 @@ impl Worker {
                         request.command.action,
                         freesize_proto::Action::Delete { .. }
                     ) {
-                        lines[0] = lines[0].replace("permanently delete", "move to the quarantine");
+                        lines[0] = lines[0].replace("彻底删除", "移到隔离区");
                     }
                     notify(
                         &id,
-                        "A request from the Hub",
+                        "来自 Hub 的请求",
                         lines.first().map_or("", String::as_str),
                     );
                     self.tell(Event::Ask(Prompt {
                         id,
-                        title: "A request from the Hub".into(),
+                        title: "来自 Hub 的请求".into(),
                         lines,
                         minutes: commands::offered_minutes(&request.command),
                         kind: PromptKind::Own(Box::new(request)),
@@ -677,12 +677,12 @@ impl Worker {
             }
             notify(
                 &command.id,
-                &format!("{} asks for your approval", request.device_name),
+                &format!("{} 请求你的批准", request.device_name),
                 lines.first().map_or("", String::as_str),
             );
             self.tell(Event::Ask(Prompt {
                 id: command.id.clone(),
-                title: format!("{} asks for your approval", request.device_name),
+                title: format!("{} 请求你的批准", request.device_name),
                 lines,
                 minutes: commands::offered_minutes(&command),
                 kind: PromptKind::ForOther {
@@ -716,7 +716,7 @@ impl Worker {
         self.save();
         self.update(&request.command.id, &update);
         self.tell(Event::Done {
-            text: format!("{}: {}", request.command.action.summary(), update.detail),
+            text: format!("{}:{}", request.command.action.summary(), update.detail),
             deleted,
         });
     }
@@ -736,7 +736,7 @@ impl Worker {
                     Some(approval) => self.carry_out(&request, approval),
                     None => self.update(
                         &request.command.id,
-                        &plain(CommandState::Denied, "denied on the device"),
+                        &plain(CommandState::Denied, "在设备上被拒绝"),
                     ),
                 }
             }
@@ -756,7 +756,7 @@ impl Worker {
                     time: now(),
                 };
                 if let Err(err) = Client::new(&state, &*self.transport).decide(&decision) {
-                    self.tell(Event::Status(format!("Couldn't send the answer: {err}")));
+                    self.tell(Event::Status(format!("无法发送答复:{err}")));
                 }
             }
         }
@@ -774,7 +774,7 @@ fn notify(tag: &str, title: &str, line: &str) {
         &serde_json::json!({"notices": [{
             "tag": tag,
             "title": title,
-            "text": format!("{line} Open FreeSize to see every path and allow or deny it."),
+            "text": format!("{line} 打开 FreeSize 查看每条路径并允许或拒绝。"),
         }]})
         .to_string(),
     );
@@ -826,7 +826,7 @@ impl Executor for AppExecutor {
         let done = moved.results.iter().filter(|r| r.is_ok()).count();
         commands::Deleted {
             detail: format!(
-                "moved {done} of {} to the quarantine ({}); the space is freed when it's emptied",
+                "已将 {done} / {} 移到隔离区({});清空时释放空间",
                 targets.len(),
                 freesize_core::format_size(bytes)
             ),
@@ -860,7 +860,7 @@ impl Executor for AppExecutor {
     ) -> Result<freesize_agent::nextcloud::MoveOutcome, String> {
         freesize_agent::nextcloud::move_in(source, into, target, &|paths| {
             let (bytes, errors) =
-                crate::quarantine::delete_all(paths, "moved into the Nextcloud folder");
+                crate::quarantine::delete_all(paths, "移入了 Nextcloud 文件夹");
             match errors.into_iter().next() {
                 Some(err) => Err(err),
                 None => Ok(bytes),
@@ -873,7 +873,7 @@ impl Executor for AppExecutor {
             request.command.action,
             freesize_proto::Action::Delete { .. }
         ) {
-            "Deletes go to this device's quarantine first; the space is freed when it's emptied."
+            "删除首先进入此设备的隔离区;清空时才释放空间。"
                 .into()
         } else {
             String::new()
@@ -882,10 +882,10 @@ impl Executor for AppExecutor {
 
     fn uninstall(&self, package: &str) -> Result<String, String> {
         if !cfg!(target_os = "android") {
-            return Err("only Android apps can be uninstalled this way".into());
+            return Err("只有 Android 应用可以这样卸载".into());
         }
         crate::apps::uninstall(package);
-        Ok("Android asked to confirm uninstalling".into())
+        Ok("Android 要求确认卸载".into())
     }
 
     fn clean(&self, kind: &str) -> Result<freesize_agent::junk::Outcome, String> {
@@ -945,12 +945,12 @@ pub fn take_pair_link(dir: &Path) -> Option<String> {
 pub fn link_from(text: &str, code: &str) -> Result<PairingLink, String> {
     let text = text.trim();
     if freesize_proto::pairing::is_link(text) {
-        return PairingLink::parse(text).ok_or_else(|| "That pairing link isn't complete.".into());
+        return PairingLink::parse(text).ok_or_else(|| "该配对链接不完整。".into());
     }
     let hub = freesize_proto::pairing::normalize_hub(text)
-        .ok_or("Type the Hub's address, or paste the pairing link.")?;
+        .ok_or("输入 Hub 的地址,或粘贴配对链接。")?;
     let code = freesize_proto::pairing::format_code(code)
-        .ok_or("A pairing code has 12 letters and digits.")?;
+        .ok_or("配对码由 12 个字母和数字组成。")?;
     Ok(PairingLink {
         hub,
         code,
@@ -999,13 +999,13 @@ pub fn apps_report(report: &crate::apps::AppReport) -> freesize_proto::AppsRepor
             .map(|junk| freesize_proto::JunkEntry {
                 kind: junk.kind.id().to_string(),
                 label: match junk.kind {
-                    JunkKind::Trash => "Trash",
-                    JunkKind::Installers => "Old app installers",
-                    JunkKind::Thumbnails => "Thumbnail cache",
-                    JunkKind::Leftovers => "Leftovers of removed apps",
-                    JunkKind::OldDownloads => "Old downloads",
-                    JunkKind::ScreenRecordings => "Screen recordings",
-                    JunkKind::EmptyFolders => "Empty folders",
+                    JunkKind::Trash => "回收站",
+                    JunkKind::Installers => "旧的应用安装包",
+                    JunkKind::Thumbnails => "缩略图缓存",
+                    JunkKind::Leftovers => "已移除应用的残留",
+                    JunkKind::OldDownloads => "旧的下载",
+                    JunkKind::ScreenRecordings => "屏幕录制",
+                    JunkKind::EmptyFolders => "空文件夹",
                 }
                 .to_string(),
                 bytes: junk.bytes,

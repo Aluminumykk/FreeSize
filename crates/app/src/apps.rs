@@ -51,7 +51,7 @@ pub struct AppUsage {
     pub screen_time: Option<u64>,
     /// Has an icon in the app drawer.
     pub has_launcher: bool,
-    /// Why the app keeps working without being opened ("your keyboard"),
+    /// Why the app keeps working without being opened ("你的键盘"),
     /// which keeps it out of the suggestions.
     pub protected: Option<String>,
     /// Archived (Android 15+): its code was removed, its data kept.
@@ -195,7 +195,7 @@ pub fn collect() -> Result<AppReport, String> {
         history.record_storage(report.now, report.breakdown(space));
     }
     if let Err(err) = history::save(&history, &paths) {
-        log(&format!("could not save the app history: {err}"));
+        log(&format!("无法保存应用历史:{err}"));
     }
     report.removed = history.removed();
     report.storage = history.storage.clone();
@@ -301,7 +301,7 @@ fn history_paths() -> Vec<PathBuf> {
     let mut paths = Vec::new();
     if cfg!(target_os = "android") {
         // DiskTree's folder from before the rename becomes FreeSize's.
-        let documents = locations::default_path().join("Documents");
+        let documents = locations::default_path().join("文档");
         paths.push(freesize_core::renamed::adopt_dir(documents.join("FreeSize")).join(NAME));
     }
     paths.extend(platform::private_dir().map(|dir| dir.join(NAME)));
@@ -383,9 +383,9 @@ pub fn save_apk(package: &str, label: &str, version: &str) -> Result<String, Str
     let dir = locations::default_path().join("Download").join("FreeSize");
     let name = file_name(&format!("{label} {version}"));
     let saved =
-        copy_apks(&files, &dir, &name).map_err(|err| format!("Couldn't save the APK: {err}"))?;
+        copy_apks(&files, &dir, &name).map_err(|err| format!("无法保存 APK:{err}"))?;
     Ok(if files.len() == 1 {
-        format!("Saved {saved} to Download/FreeSize.")
+        format!("已将 {saved} 保存到 Download/FreeSize。")
     } else {
         format!(
             "Saved {} files to Download/FreeSize/{saved}. They're split APKs: install them \
@@ -490,7 +490,7 @@ mod platform {
     }
 
     pub fn empty_trash(_paths: &[PathBuf]) -> Result<(u64, u64), String> {
-        Err("Android's trash is only on Android".into())
+        Err("Android 的回收站仅在 Android 上".into())
     }
 
     pub fn media_rows() -> Vec<(String, u64, PathBuf)> {
@@ -500,7 +500,7 @@ mod platform {
     pub fn request_access() {}
 
     pub fn collect() -> Result<AppReport, String> {
-        Err("App storage is only available on Android".into())
+        Err("应用存储仅在 Android 上可用".into())
     }
 
     pub fn abilities() -> Abilities {
@@ -536,7 +536,7 @@ mod platform {
     }
 
     pub fn apk_files(_package: &str) -> Result<Vec<PathBuf>, String> {
-        Err("Saving APKs only works on Android.".into())
+        Err("保存 APK 仅在 Android 上有效。".into())
     }
 }
 
@@ -754,7 +754,7 @@ mod demo {
         ];
         apps[3].category = 0;
         apps[7].last_opened = None;
-        apps[8].protected = Some("your keyboard".into());
+        apps[8].protected = Some("你的键盘".into());
         apps[8].has_launcher = false;
         apps[9].archived = true;
         apps[9].last_opened = None;

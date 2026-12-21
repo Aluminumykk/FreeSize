@@ -52,21 +52,22 @@ pub fn change(samples: &[(u64, u64)]) -> Option<Change> {
     })
 }
 
-/// "grew 1.20 GB in 30 days".
+/// "30 天内增长了 1.20 GB".
 pub fn change_text(change: Change) -> String {
-    let verb = if change.bytes < 0 { "shrank" } else { "grew" };
+    let verb = if change.bytes < 0 { "缩小" } else { "增长" };
     format!(
-        "{verb} {} in {} days",
-        format_size(change.bytes.unsigned_abs()),
-        change.days
+        "{} 天内{}了 {}",
+        change.days,
+        verb,
+        format_size(change.bytes.unsigned_abs())
     )
 }
 
 /// Like [`change_text`], but changes too small to matter on a drive of
-/// `total` bytes are "hardly changed".
+/// `total` bytes are "几乎没变化".
 fn used_change_text(change: Change, total: u64) -> String {
     if change.bytes.unsigned_abs() < total / STEADY {
-        format!("hardly changed in {} days", change.days)
+        format!("{} 天内几乎没变化", change.days)
     } else {
         change_text(change)
     }
@@ -117,14 +118,14 @@ pub fn forecast(samples: &[(u64, u64)], free: u64) -> Option<Forecast> {
     })
 }
 
-/// "about 3 weeks"; `None` when it's too far off to matter.
+/// "约 3 周"; `None` when it's too far off to matter.
 pub fn time_left(days: f64) -> Option<String> {
     Some(match days {
-        d if d < 1.5 => "about a day".to_string(),
-        d if d < 14.0 => format!("about {} days", d.round()),
-        d if d < 60.0 => format!("about {} weeks", (d / 7.0).round()),
-        d if d < 548.0 => format!("about {} months", (d / 30.4).round()),
-        d if d <= FORECAST_LIMIT => "about a year and a half".to_string(),
+        d if d < 1.5 => "约一天".to_string(),
+        d if d < 14.0 => format!("约 {} 天", d.round()),
+        d if d < 60.0 => format!("约 {} 周", (d / 7.0).round()),
+        d if d < 548.0 => format!("约 {} 个月", (d / 30.4).round()),
+        d if d <= FORECAST_LIMIT => "约一年半".to_string(),
         _ => return None,
     })
 }
@@ -184,16 +185,16 @@ pub fn storage_summary(samples: &[StorageSample]) -> String {
         .map(|s| (s.day, s.total.saturating_sub(s.free)))
         .collect();
     let Some(change) = change(&used) else {
-        return "The chart fills in as FreeSize is used on more days.".into();
+        return "随着 FreeSize 在更多日子中被使用,图表会逐渐完整。".into();
     };
     let total = samples.last().map_or(0, |s| s.total);
-    let mut text = format!("Used space {}.", used_change_text(change, total));
+    let mut text = format!("已用空间 {}。", used_change_text(change, total));
     let free = samples.last().map_or(0, |s| s.free);
     if let Some(left) = forecast(&used, free)
         .and_then(|f| f.days_left)
         .and_then(time_left)
     {
-        text.push_str(&format!(" At this rate the storage is full in {left}."));
+        text.push_str(&format!(" 照此速度,存储将在 {left} 后写满。"));
     }
     text
 }
@@ -237,7 +238,7 @@ impl DriveLog {
         }
     }
 
-    /// "grew 3.10 GB in 30 days · full in about 2 months", and whether that
+    /// "30 天内增长了 3.10 GB · 约 2 个月后写满", and whether that
     /// is soon enough to warn about. `None` without enough history.
     pub fn trend(&self, path: &str, free: u64) -> Option<(String, bool)> {
         let drive = self.drives.iter().find(|d| d.path == path)?;
@@ -254,7 +255,7 @@ impl DriveLog {
         let mut text = capitalized(&used_change_text(change, total));
         let forecast = forecast(&used, free);
         if let Some(left) = forecast.and_then(|f| f.days_left).and_then(time_left) {
-            text.push_str(&format!(" · full in {left}"));
+            text.push_str(&format!(" · {left} 后写满"));
         }
         Some((text, forecast.as_ref().is_some_and(urgent)))
     }
@@ -359,7 +360,7 @@ mod tests {
         assert!((f.per_day - GB as f64).abs() < 1.0);
         assert!((f.days_left.unwrap() - 20.0).abs() < 0.01);
         assert!(urgent(&f));
-        assert_eq!(time_left(20.0).as_deref(), Some("about 3 weeks"));
+        assert_eq!(time_left(20.0).as_deref(), Some("约 3 周"));
         assert_eq!(time_left(5000.0), None);
 
         // Shrinking: never full.
@@ -387,8 +388,8 @@ mod tests {
         let c = chart(&[sample(10, 40), sample(20, 60)]).unwrap();
         assert_eq!(c.used, "M 0 100 L 0.0 60.0 L 1000.0 40.0 L 1000 100 Z");
         assert_eq!(c.apps, "M 0 100 L 0.0 80.0 L 1000.0 70.0 L 1000 100 Z");
-        assert_eq!(c.start, "11 Jan 1970");
-        assert_eq!(c.end, "21 Jan 1970");
+        assert_eq!(c.start, "1970年1月11日");
+        assert_eq!(c.end, "1970年1月21日");
         assert_eq!(
             storage_summary(&[sample(10, 40), sample(20, 60)]),
             "Used space grew 20.0 GB in 10 days."

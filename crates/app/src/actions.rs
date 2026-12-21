@@ -6,16 +6,16 @@ use std::path::{Path, PathBuf};
 /// Whether a native folder picker is available.
 pub const CAN_BROWSE: bool = cfg!(not(target_os = "android"));
 
-/// Whether "Show in folder" makes sense on this platform.
+/// Whether "在文件夹中显示" makes sense on this platform.
 pub const CAN_REVEAL: bool = cfg!(not(target_os = "android"));
 
 /// Label of the confirm button for deleting: everything goes to the
 /// quarantine first, on every platform.
-pub const DELETE_LABEL: &str = "Move to quarantine";
+pub const DELETE_LABEL: &str = "移到隔离区";
 
 #[cfg(not(target_os = "android"))]
 pub fn browse(start: &Path) -> Option<PathBuf> {
-    let mut dialog = rfd::FileDialog::new().set_title("Choose a folder to scan");
+    let mut dialog = rfd::FileDialog::new().set_title("选择要扫描的文件夹");
     if start.is_dir() {
         dialog = dialog.set_directory(start);
     }
@@ -37,7 +37,7 @@ pub fn save_export(name: &str, bytes: &[u8]) -> Result<Option<PathBuf>, String> 
             .map(|e| e.to_string_lossy().into_owned())
             .unwrap_or_default();
         match rfd::FileDialog::new()
-            .set_title("Export")
+            .set_title("导出")
             .set_file_name(name)
             .add_filter(extension.to_uppercase(), &[extension.as_str()])
             .save_file()
@@ -54,7 +54,7 @@ pub fn save_export(name: &str, bytes: &[u8]) -> Result<Option<PathBuf>, String> 
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         dir.join(name)
     };
-    std::fs::write(&path, bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+    std::fs::write(&path, bytes).map_err(|e| format!("{}:{e}", path.display()))?;
     Ok(Some(path))
 }
 
@@ -62,7 +62,7 @@ pub fn save_export(name: &str, bytes: &[u8]) -> Result<Option<PathBuf>, String> 
 #[cfg(not(target_os = "android"))]
 pub fn pick_destination() -> Option<PathBuf> {
     rfd::FileDialog::new()
-        .set_title("Move the basket to")
+        .set_title("将篮中内容移到")
         .pick_folder()
 }
 

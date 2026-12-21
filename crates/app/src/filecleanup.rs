@@ -69,11 +69,11 @@ pub const REVIEW: &str = "review";
 const MAX_UNREADABLE: usize = 20;
 
 /// What selects the extra copies of a duplicate set, on the page and per set.
-pub const SELECT_COPIES: &str = "Select extra copies";
+pub const SELECT_COPIES: &str = "选择多余的副本";
 /// What selects all but the largest of a set of similar photos.
-pub const SELECT_SMALLER: &str = "Select all but the largest";
+pub const SELECT_SMALLER: &str = "全选除最大的以外";
 /// What takes a set's ticked items out of the selection again.
-pub const UNSELECT: &str = "Unselect";
+pub const UNSELECT: &str = "取消选择";
 
 /// Space no file accounts for on a scanned drive: the drive's used space
 /// when it was scanned, and what the system said about it.
@@ -115,7 +115,7 @@ pub struct Section {
     pub groups: Vec<Vec<NodeId>>,
     /// Type choices for duplicates: (extension, label).
     pub filters: Vec<(String, String)>,
-    /// When the choices are tabs (no "Every type" first), the one shown.
+    /// When the choices are tabs (no "所有类型" first), the one shown.
     pub filter_index: Option<usize>,
 }
 
@@ -175,7 +175,7 @@ pub fn found_sections(
                     Safety::CheckFirst => (spot.how.to_string(), "check first", true),
                     // Removed with the system's own tool, never by hand.
                     Safety::UseTool => {
-                        (format!("don't delete: {}", spot.how), "its own tool", false)
+                        (format!("don't delete: {}", spot.how), "它自己的工具", false)
                     }
                 };
                 CleanRow {
@@ -201,7 +201,7 @@ pub fn found_sections(
             .collect();
         sections.push(Section {
             key: CACHES,
-            title: "System and app caches".into(),
+            title: "系统与应用缓存".into(),
             blurb: format!(
                 "{} where the system and apps keep files they can do without. Each says how to \
                  remove it; \"safe\" ones come back on their own, \"check first\" ones may hold \
@@ -212,7 +212,7 @@ pub fn found_sections(
             bytes: total,
             rows,
             picks,
-            pick_label: "Select the safe ones",
+            pick_label: "选择安全的项目",
             ..Default::default()
         });
     }
@@ -235,15 +235,15 @@ pub fn found_sections(
             );
             if unreadable > 0 {
                 text.push_str(&format!(
-                    ", and {unreadable} folder{} FreeSize couldn't read",
+                    ",以及 FreeSize 无法读取的 {unreadable} 个文件夹{}",
                     if unreadable == 1 { "" } else { "s" }
                 ));
             }
             text.push('.');
             sections.push(Section {
                 key: HIDDEN,
-                title: format!("{} not in any file", format_size(gap)),
-                note: "Used space the scan can't see".into(),
+                title: format!("{} 不在任何文件中", format_size(gap)),
+                note: "扫描无法看到的已用空间".into(),
                 blurb: text,
                 ..Default::default()
             });
@@ -262,9 +262,9 @@ pub fn found_sections(
     let listed = &folders[..folders.len().min(MAX_ROWS)];
     sections.push(Section {
         key: REBUILDABLE,
-        title: "Rebuildable folders".into(),
+        title: "可重建的文件夹".into(),
         blurb: if folders.is_empty() {
-            "None found in this scan.".to_string()
+            "本次扫描未发现。".to_string()
         } else {
             format!(
                 "{} in folders that tools make again when they're needed, like downloaded \
@@ -274,7 +274,7 @@ pub fn found_sections(
             )
         },
         note: if folders.is_empty() {
-            "None found in this scan.".into()
+            "本次扫描未发现。".into()
         } else {
             plural(folders.len() as u64, "folder", "folders")
         },
@@ -292,7 +292,7 @@ pub fn found_sections(
             })
             .collect(),
         picks: listed.iter().map(|r| r.node).collect(),
-        pick_label: "Select all",
+        pick_label: "全选",
         ..Default::default()
     });
 
@@ -303,16 +303,16 @@ pub fn found_sections(
     let old_bytes: u64 = old.iter().map(|&id| tree.node(id).size_in(mode)).sum();
     sections.push(Section {
         key: OLD,
-        title: "Not changed in over a year".into(),
+        title: "一年以上未变化".into(),
         blurb: if old.is_empty() {
-            "No large files that old.".into()
+            "没有那么大年龄的大文件。".into()
         } else {
             "The largest files nobody has modified for a year or more. They may still be \
              wanted (photos, backups, installers), so open the ones you're unsure of first."
                 .into()
         },
         note: if old.is_empty() {
-            "No large files that old.".into()
+            "没有那么大年龄的大文件。".into()
         } else {
             plural(old.len() as u64, "file", "files")
         },
@@ -325,7 +325,7 @@ pub fn found_sections(
                     id: id as i32,
                     title: tree.name(id).as_ref().into(),
                     subtitle: format!(
-                        "{} · last changed {}",
+                        "{} · 上次变化于 {}",
                         place(tree, &root_path, node.parent),
                         date(node.modified.max(0) as u64)
                     )
@@ -338,7 +338,7 @@ pub fn found_sections(
             .collect(),
         bytes: old_bytes,
         picks: old.clone(),
-        pick_label: "Select all",
+        pick_label: "全选",
         ..Default::default()
     });
 
@@ -401,7 +401,7 @@ pub fn duplicate_section(
     let root_path = tree.path(tree.root());
     let mut section = Section {
         key: DUPLICATES,
-        title: "Duplicate files".into(),
+        title: "重复文件".into(),
         pick_label: SELECT_COPIES,
         ..Default::default()
     };
@@ -410,23 +410,23 @@ pub fn duplicate_section(
             section.blurb = "Finds files of 1 MB or more with identical contents. It reads the \
                              files, so it can take a while."
                 .into();
-            section.note = "Not searched yet".into();
-            section.action = "Find duplicates".into();
+            section.note = "尚未搜索".into();
+            section.action = "查找重复".into();
             return section;
         }
         Duplicates::Searching { done, files } => {
             section.blurb = format!(
-                "Comparing files: {} of {}…",
+                "正在比较文件:{} / {}…",
                 format_count(done),
                 format_count(files)
             );
             section.note = section.blurb.clone();
-            section.action = "Stop".into();
+            section.action = "停止".into();
             return section;
         }
         Duplicates::Found(groups) => groups,
     };
-    section.action = "Search again".into();
+    section.action = "重新搜索".into();
     // Leave out copies deleted since the search.
     let groups: Vec<(u64, Vec<NodeId>)> = groups
         .iter()
@@ -454,16 +454,16 @@ pub fn duplicate_section(
     let all: Vec<&(u64, Vec<NodeId>)> = groups.iter().collect();
     section.bytes = wasted(&all);
     if groups.is_empty() {
-        section.blurb = "No duplicate files of 1 MB or more.".into();
+        section.blurb = "没有 1 MB 或更大的重复文件。".into();
         section.note = section.blurb.clone();
         return section;
     }
     let sets = |n: usize| match n {
-        1 => "1 set".to_string(),
-        n => format!("{} sets", format_count(n as u64)),
+        1 => "1 组".to_string(),
+        n => format!("{} 组", format_count(n as u64)),
     };
     // The card shows the size beside it.
-    section.note = format!("{} of copies", sets(groups.len()));
+    section.note = format!("{} 份副本", sets(groups.len()));
 
     // The types worth choosing, most to free first.
     let mut types: Vec<(String, usize, u64)> = Vec::new();
@@ -485,9 +485,9 @@ pub fn duplicate_section(
             .take(MAX_FILTERS)
             .map(|(ext, n, bytes)| {
                 let name = if ext.is_empty() {
-                    "Without a type".to_string()
+                    "无类型".to_string()
                 } else {
-                    format!("{} files", ext.to_uppercase())
+                    format!("{} 个文件", ext.to_uppercase())
                 };
                 (
                     ext.clone(),
@@ -511,7 +511,7 @@ pub fn duplicate_section(
     if let Some(f) = filter {
         section.shown_bytes = Some(wasted(&shown));
         blurb = format!(
-            "Showing {} of {} files ({} to free). {blurb}",
+            "显示 {} / {} 个文件({} 可释放)。{blurb}",
             sets(shown.len()),
             if f.is_empty() {
                 "untyped".to_string()
@@ -523,7 +523,7 @@ pub fn duplicate_section(
     }
     if shown.len() > MAX_GROUPS {
         blurb.push_str(&format!(
-            " The {MAX_GROUPS} largest sets are listed; the rest show once these are dealt with."
+            " 列出最大的 {MAX_GROUPS} 组;处理完这些后会显示其余的。"
         ));
     }
     section.blurb = blurb;
@@ -536,7 +536,7 @@ pub fn duplicate_section(
         section.rows.push(CleanRow {
             kind: GROUP,
             id: index as i32,
-            title: format!("{} copies · {} each", nodes.len(), format_size(*size)).into(),
+            title: format!("{} 份 · 每份 {}", nodes.len(), format_size(*size)).into(),
             action: SELECT_COPIES.into(),
             ..Default::default()
         });
@@ -546,14 +546,14 @@ pub fn duplicate_section(
                 id: id as i32,
                 title: tree.name(id).as_ref().into(),
                 subtitle: format!(
-                    "{} · changed {}",
+                    "{} · 变化于 {}",
                     place(tree, &root_path, tree.node(id).parent),
                     date(tree.node(id).modified.max(0) as u64)
                 )
                 .into(),
                 detail: format_size(*size).into(),
                 checkable: true,
-                badge: if id == keep { "Keep" } else { "" }.into(),
+                badge: if id == keep { "保留" } else { "" }.into(),
                 ..Default::default()
             }
         }));
@@ -566,7 +566,7 @@ pub fn similar_section(tree: &Tree, mode: SizeMode, similar: Similar) -> Section
     let root_path = tree.path(tree.root());
     let mut section = Section {
         key: SIMILAR,
-        title: "Similar photos".into(),
+        title: "相似照片".into(),
         pick_label: SELECT_SMALLER,
         ..Default::default()
     };
@@ -576,23 +576,23 @@ pub fn similar_section(tree: &Tree, mode: SizeMode, similar: Similar) -> Section
                              saved twice at different sizes, so you can keep the best of each. \
                              It looks at every photo, so it can take a while."
                 .into();
-            section.note = "Not searched yet".into();
-            section.action = "Find similar photos".into();
+            section.note = "尚未搜索".into();
+            section.action = "查找相似照片".into();
             return section;
         }
         Similar::Searching { done, files } => {
             section.blurb = format!(
-                "Looking at photos: {} of {}…",
+                "正在查看照片:{} / {}…",
                 format_count(done),
                 format_count(files)
             );
             section.note = section.blurb.clone();
-            section.action = "Stop".into();
+            section.action = "停止".into();
             return section;
         }
         Similar::Found(groups, preview) => (groups, preview),
     };
-    section.action = "Search again".into();
+    section.action = "重新搜索".into();
     // Leave out photos deleted since the search. Sizes are the tree's, as
     // the selection counts them, so the two agree.
     let groups: Vec<Vec<(NodeId, u64)>> = groups
@@ -612,15 +612,15 @@ pub fn similar_section(tree: &Tree, mode: SizeMode, similar: Similar) -> Section
         .map(|g| g[1..].iter().map(|&(_, size)| size).sum::<u64>())
         .sum();
     if groups.is_empty() {
-        section.blurb = "No photos that look alike.".into();
+        section.blurb = "没有相似的照片。".into();
         section.note = section.blurb.clone();
         return section;
     }
     let sets = match groups.len() {
-        1 => "1 set".to_string(),
-        n => format!("{} sets", format_count(n as u64)),
+        1 => "1 组".to_string(),
+        n => format!("{} 组", format_count(n as u64)),
     };
-    section.note = format!("{sets} of look-alikes");
+    section.note = format!("{sets} 组相似项");
     section.blurb = format!(
         "{sets} of photos that look alike. Keeping only the largest of each would free {}, \
          but similar isn't identical: look at the previews first. Double-click one, or select \
@@ -636,7 +636,7 @@ pub fn similar_section(tree: &Tree, mode: SizeMode, similar: Similar) -> Section
         section.rows.push(CleanRow {
             kind: GROUP,
             id: index as i32,
-            title: format!("{} photos · {}", photos.len(), format_size(total)).into(),
+            title: format!("{} 张照片 · {}", photos.len(), format_size(total)).into(),
             action: SELECT_SMALLER.into(),
             ..Default::default()
         });
@@ -653,7 +653,7 @@ pub fn similar_section(tree: &Tree, mode: SizeMode, similar: Similar) -> Section
                     has_image: image.is_some(),
                     image: image.unwrap_or_default(),
                     checkable: true,
-                    badge: if i == 0 { "Largest" } else { "" }.into(),
+                    badge: if i == 0 { "最大" } else { "" }.into(),
                     ..Default::default()
                 }
             }));
@@ -672,7 +672,7 @@ pub fn quarantine_section(mut rows: Vec<CleanRow>, bytes: u64) -> Option<Section
         title: head.title.to_string(),
         blurb: head.subtitle.to_string(),
         note: format!(
-            "{} waiting, {}",
+            "{} 等待中,{}",
             plural(rows.len() as u64, "batch", "batches"),
             format_size(bytes)
         ),
@@ -689,7 +689,7 @@ fn unreadable_section(tree: &Tree, root_path: &Path, offer: &Offer) -> Option<Se
         return None;
     }
     let mut text = format!(
-        "{} folder{} and what's in {} are missing from this scan, so the totals are low. ",
+        "{} 个文件夹{}及 {} 中的内容未计入本次扫描,因此总数偏低。",
         format_count(missed.len() as u64),
         if missed.len() == 1 { "" } else { "s" },
         if missed.len() == 1 { "it" } else { "them" },
@@ -702,7 +702,7 @@ fn unreadable_section(tree: &Tree, root_path: &Path, offer: &Offer) -> Option<Se
             kind: ITEM,
             id: id as i32,
             title: tree.name(id).into_owned().into(),
-            subtitle: format!("{} · no access", place(tree, root_path, id)).into(),
+            subtitle: format!("{} · 无访问权限", place(tree, root_path, id)).into(),
             detail: "".into(),
             ..Default::default()
         })
@@ -712,7 +712,7 @@ fn unreadable_section(tree: &Tree, root_path: &Path, offer: &Offer) -> Option<Se
             kind: GROUP,
             id: -1,
             title: format!(
-                "… and {} more",
+                "…… 还有 {} 项",
                 format_count((missed.len() - MAX_UNREADABLE) as u64)
             )
             .into(),
@@ -721,10 +721,10 @@ fn unreadable_section(tree: &Tree, root_path: &Path, offer: &Offer) -> Option<Se
     }
     Some(Section {
         key: UNREADABLE,
-        title: "Folders FreeSize couldn't read".into(),
+        title: "FreeSize 无法读取的文件夹".into(),
         blurb: text,
         note: format!(
-            "{} missing from the totals",
+            "{} 未计入总数",
             plural(missed.len() as u64, "folder", "folders")
         ),
         action: offer.action.clone(),
@@ -801,20 +801,20 @@ mod tests {
         assert_eq!(tree.name(closed[0]), "closed");
 
         let offer = Offer {
-            action: "Scan as root".into(),
+            action: "以 root 扫描".into(),
             note: "Needs root.".into(),
         };
         let sections = found_sections(tree, SizeMode::Logical, 1_790_000_000, &[], None, &offer);
         let section = &sections[0];
         assert_eq!(section.key, UNREADABLE);
-        assert_eq!(section.title, "Folders FreeSize couldn't read");
+        assert_eq!(section.title, "FreeSize 无法读取的文件夹");
         assert!(
             section
                 .blurb
                 .starts_with("1 folder and what's in it are missing")
         );
         assert!(section.blurb.ends_with("Needs root."));
-        assert_eq!(section.action, "Scan as root");
+        assert_eq!(section.action, "以 root 扫描");
         assert_eq!(section.rows[0].title, "closed");
         assert_eq!(section.rows[0].subtitle, "closed · no access");
         assert_eq!(section.rows[0].id, closed[0] as i32);
@@ -840,19 +840,19 @@ mod tests {
 
         let before = rows(&tree, SizeMode::Logical, now, Duplicates::NotSearched);
         let titles: Vec<_> = before.iter().map(|r| r.title.to_string()).collect();
-        assert_eq!(titles[0], "Rebuildable folders");
+        assert_eq!(titles[0], "可重建的文件夹");
         assert_eq!(titles[1], "node_modules · npm packages");
         assert_eq!(
             before[1].subtitle.replace('\\', "/"),
             "web/node_modules · npm install puts them back"
         );
-        assert_eq!(before.last().unwrap().action, "Find duplicates");
+        assert_eq!(before.last().unwrap().action, "查找重复");
 
         let groups = find_duplicates(&tree, tree.root(), MIN_DUPLICATE, &DuplicateProgress::new());
         let after = rows(&tree, SizeMode::Logical, now, Duplicates::Found(&groups));
         let dupes = after
             .iter()
-            .position(|r| r.title == "Duplicate files")
+            .position(|r| r.title == "重复文件")
             .unwrap();
         assert!(
             after[dupes]
@@ -871,7 +871,7 @@ mod tests {
         let section = duplicate_section(&tree, SizeMode::Logical, Duplicates::Found(&groups), None);
         assert_eq!(section.picks.len(), 1);
         assert_eq!(section.groups, vec![section.picks.clone()]);
-        let kept: Vec<_> = section.rows.iter().filter(|r| r.badge == "Keep").collect();
+        let kept: Vec<_> = section.rows.iter().filter(|r| r.badge == "保留").collect();
         assert_eq!(kept.len(), 1);
         assert_ne!(kept[0].id, section.picks[0] as i32);
         assert_eq!(section.bytes, 3 * MB as u64);
@@ -915,7 +915,7 @@ mod tests {
         );
         // Neither the copy in the cache folder nor the one named like a copy
         // is the one kept.
-        let kept = exe.rows.iter().find(|r| r.badge == "Keep").unwrap();
+        let kept = exe.rows.iter().find(|r| r.badge == "保留").unwrap();
         assert_eq!(kept.title, "setup.exe");
         assert!(kept.subtitle.starts_with("Downloads"));
         assert_eq!(exe.shown_bytes, Some(4 * MB as u64));

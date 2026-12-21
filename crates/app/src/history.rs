@@ -1,5 +1,5 @@
 //! A record of every app FreeSize has seen, so a removed app can be found
-//! again later ("what was that camera app called?").
+//! again later ("那个相机应用叫什么来着?").
 //!
 //! The history is a small JSON file. On Android it's kept in two places:
 //! `Documents/FreeSize/app-history.json` in shared storage, which survives
@@ -198,7 +198,7 @@ pub fn save(history: &History, paths: &[PathBuf]) -> Result<(), String> {
     for path in paths {
         match write_atomically(path, &json) {
             Ok(()) => saved = true,
-            Err(err) => last_error = Some(format!("{}: {err}", path.display())),
+            Err(err) => last_error = Some(format!("{}:{err}", path.display())),
         }
     }
     match (saved, last_error) {

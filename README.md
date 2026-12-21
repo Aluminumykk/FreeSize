@@ -1,4 +1,14 @@
-# FreeSize
+# FreeSize(中文版)
+
+> **中文版说明**:本仓库是 [McGeaverBeaver/FreeSize](https://github.com/McGeaverBeaver/FreeSize)
+> 的中文本地化分支。图形界面的全部文案(侧边栏、按钮、状态栏、对话框、错误提示、
+> 导出报告等)已翻译为简体中文;命令行与 Hub 服务端界面仍为英文。
+> 翻译字典维护在 `scripts/l10n_zh.py`,修改措辞后运行 `python scripts/l10n_apply.py`
+> 即可应用到源码并重新编译。上游协议 GPL-3.0-or-later 继续适用。
+>
+> **Chinese edition**: a localized fork of the upstream project. All GUI strings
+> (sidebar, buttons, status bar, dialogs, error messages, exported reports) are
+> in Simplified Chinese; the CLI and the Hub web UI remain in English.
 
 A fast disk space analyzer in the spirit of TreeSize, written in Rust with a
 [Slint](https://slint.dev) UI. One codebase runs on **Windows, macOS, Linux and Android**.

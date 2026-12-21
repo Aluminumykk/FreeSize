@@ -12,7 +12,7 @@ use crate::CleanRow;
 
 /// What goes into a report besides the tree.
 pub struct Extras<'a> {
-    /// The scanned folder's name, e.g. "Internal storage".
+    /// The scanned folder's name, e.g. "内部存储".
     pub title: &'a str,
     pub now: i64,
     /// Rows of the Clean up and Changes tabs.
@@ -79,7 +79,7 @@ pub fn html(tree: &Tree, focus: NodeId, mode: SizeMode, extras: &Extras) -> Stri
             part as f64 * 100.0 / total as f64
         )
     };
-    page.push_str("<h2>Biggest folders and files</h2><table>");
+    page.push_str("<h2>最大的文件夹和文件</h2><table>");
     for child in tree
         .children_sorted(focus, SortKey::Size(mode))
         .into_iter()
@@ -98,7 +98,7 @@ pub fn html(tree: &Tree, focus: NodeId, mode: SizeMode, extras: &Extras) -> Stri
             format_size(size)
         );
     }
-    page.push_str("</table><h2>Largest files</h2><table>");
+    page.push_str("</table><h2>最大的文件</h2><table>");
     let top = tree.path(focus);
     for id in largest_files(tree, focus, mode, 50) {
         let size = tree.node(id).size_in(mode);
@@ -117,10 +117,10 @@ pub fn html(tree: &Tree, focus: NodeId, mode: SizeMode, extras: &Extras) -> Stri
             format_size(size)
         );
     }
-    page.push_str("</table><h2>File types</h2><table>");
+    page.push_str("</table><h2>文件类型</h2><table>");
     for stat in extension_stats(tree, focus, mode).into_iter().take(25) {
         let label = if stat.extension.is_empty() {
-            "(no extension)".to_string()
+            "(无扩展名)".to_string()
         } else {
             format!(".{}", stat.extension)
         };
@@ -133,7 +133,7 @@ pub fn html(tree: &Tree, focus: NodeId, mode: SizeMode, extras: &Extras) -> Stri
             format_size(stat.size)
         );
     }
-    page.push_str("</table><h2>By year changed</h2><table>");
+    page.push_str("</table><h2>按年份变化</h2><table>");
     for bin in age_bins(tree, focus, mode, extras.now) {
         let _ = write!(
             page,
@@ -145,7 +145,7 @@ pub fn html(tree: &Tree, focus: NodeId, mode: SizeMode, extras: &Extras) -> Stri
         );
     }
     page.push_str("</table>");
-    for (title, rows) in [("Clean up", extras.cleanup), ("Changes", extras.changes)] {
+    for (title, rows) in [("清理", extras.cleanup), ("变化", extras.changes)] {
         if rows.is_empty() {
             continue;
         }

@@ -9,7 +9,7 @@ fn main() -> Result<(), slint::PlatformError> {
         freesize_app::Launch::Window { path, elevated } => freesize_app::run(path, elevated),
         freesize_app::Launch::Export { file, path } => {
             if let Err(err) = freesize_app::export_scan(&path, &file) {
-                eprintln!("freesize-gui: {err}");
+                eprintln!("freesize-gui:{err}");
                 std::process::exit(1);
             }
             Ok(())

@@ -21,14 +21,14 @@ use crate::insights::ago;
 use crate::{CleanRow, QuarantineRow};
 
 /// The Clean up tab's section, and the id of its button.
-pub const HEADING: &str = "Quarantine";
+pub const HEADING: &str = "隔离区";
 /// Prefixes of the Clean up tab's per-batch buttons (the batch id follows).
 pub const RESTORE_PREFIX: &str = "restore ";
 pub const EMPTY_PREFIX: &str = "empty ";
 /// Prefix of the batch cards' key: opens the batch's own page.
 pub const OPEN_PREFIX: &str = "open-batch ";
 /// The heading's button: empties every batch, after the confirmation.
-pub const EMPTY_ALL: &str = "Empty all";
+pub const EMPTY_ALL: &str = "全部清空";
 /// The home screen's button for the same.
 pub const EMPTY_ALL_ACTION: &str = "quarantine-empty-all";
 
@@ -161,7 +161,7 @@ pub fn delete_all(paths: &[PathBuf], reason: &str) -> (u64, Vec<String>) {
             result
                 .as_ref()
                 .err()
-                .map(|err| format!("{}: {err}", path.display()))
+                .map(|err| format!("{}:{err}", path.display()))
         })
         .collect();
     (bytes, errors)
@@ -190,7 +190,7 @@ pub fn delete_group(id: &str, reason: &str, group: &str, paths: &[PathBuf]) -> (
             result
                 .as_ref()
                 .err()
-                .map(|err| format!("{}: {err}", path.display()))
+                .map(|err| format!("{}:{err}", path.display()))
         })
         .collect();
     (bytes, errors)
@@ -252,11 +252,11 @@ pub fn confirm_text(batches: &[QuarantineBatch]) -> String {
         .flat_map(|b| b.items.iter().map(|i| i.original.as_str()))
         .collect();
     let mut text = format!(
-        "Delete {} for good, freeing {}? They can't be put back after this.",
+        "彻底删除 {} 并释放 {}?此后无法放回。",
         if items.len() == 1 {
-            "this item".to_string()
+            "此项".to_string()
         } else {
-            format!("these {} items", items.len())
+            format!("这些 {} 项", items.len())
         },
         format_size(total(batches))
     );
@@ -265,7 +265,7 @@ pub fn confirm_text(batches: &[QuarantineBatch]) -> String {
         text.push_str(item);
     }
     if items.len() > 12 {
-        text.push_str(&format!("\n• … and {} more", items.len() - 12));
+        text.push_str(&format!("\n• …… 还有 {} 项", items.len() - 12));
     }
     text
 }
@@ -282,7 +282,7 @@ pub fn section_rows(batches: &[QuarantineBatch], now: i64, always: bool) -> Vec<
         return vec![
             heading(HEADING, "", None),
             notice(
-                "Nothing in the quarantine",
+                "隔离区中没有内容",
                 "What you delete in FreeSize waits here first, so you can put it back. Its \
                  space is freed only when you empty it, and never on its own.",
                 None,
@@ -296,9 +296,9 @@ pub fn section_rows(batches: &[QuarantineBatch], now: i64, always: bool) -> Vec<
             "{} waiting, {}. Put back returns things where they were; Empty frees their \
                  space for good.",
             if items == 1 {
-                "One item".to_string()
+                "一项".to_string()
             } else {
-                format!("{items} items")
+                format!("{items} 项")
             },
             format_size(total(batches))
         ),
@@ -308,14 +308,14 @@ pub fn section_rows(batches: &[QuarantineBatch], now: i64, always: bool) -> Vec<
     newest.sort_by_key(|b| std::cmp::Reverse(b.when));
     rows.extend(newest.into_iter().map(|batch| {
         let when = if now - batch.when < 60 {
-            "Just now".to_string()
+            "刚刚".to_string()
         } else {
             capitalize(&ago(now.max(0) as u64, batch.when.max(0) as u64))
         };
         let who = if batch.by.is_empty() {
             String::new()
         } else {
-            format!(" · asked for by {} from the Hub", batch.by)
+            format!(" · 由 Hub 的 {} 请求", batch.by)
         };
         let reason = if batch.reason.is_empty() || batch_title(batch) == batch.reason {
             String::new()
@@ -329,7 +329,7 @@ pub fn section_rows(batches: &[QuarantineBatch], now: i64, always: bool) -> Vec<
                 .items
                 .first()
                 .and_then(|i| Path::new(&i.original).parent())
-                .map(|p| format!("\nFrom {}", p.display()))
+                .map(|p| format!("\n来自 {}", p.display()))
                 .unwrap_or_default()
         } else {
             format!("\n{}", groups.join(", "))
@@ -339,15 +339,15 @@ pub fn section_rows(batches: &[QuarantineBatch], now: i64, always: bool) -> Vec<
             ..notice2(
                 &batch_title(batch),
                 &format!("{} · {when}{who}{reason}{from}", format_size(batch.bytes)),
-                ("Put back", &format!("{RESTORE_PREFIX}{}", batch.id)),
-                ("Empty…", &format!("{EMPTY_PREFIX}{}", batch.id)),
+                ("放回", &format!("{RESTORE_PREFIX}{}", batch.id)),
+                ("清空…", &format!("{EMPTY_PREFIX}{}", batch.id)),
             )
         }
     }));
     rows
 }
 
-/// A batch's name: a clean's is "Clean junk"; others name their items.
+/// A batch's name: a clean's is "清理垃圾"; others name their items.
 pub fn batch_title(batch: &QuarantineBatch) -> String {
     if !groups(batch).is_empty() && !batch.reason.is_empty() {
         return batch.reason.clone();
@@ -413,7 +413,7 @@ pub struct View {
 pub struct ViewHead {
     pub title: String,
     pub subtitle: String,
-    /// "Clean junk › Old stuff › 2024", inside folders.
+    /// "清理垃圾 › 旧东西 › 2024", inside folders.
     pub crumbs: String,
     /// "2 selected · 4.1 MB", or empty.
     pub picked: String,
@@ -468,19 +468,19 @@ impl View {
             .retain(|key| batch.items.iter().any(|i| &i.stored == key));
         self.targets.clear();
         let when = if now - batch.when < 60 {
-            "just now".to_string()
+            "刚刚".to_string()
         } else {
             ago(now.max(0) as u64, batch.when.max(0) as u64)
         };
         let mut head = ViewHead {
             title: batch_title(batch),
             subtitle: format!(
-                "{} · {} · moved {when}",
+                "{} · {} · 移动于 {when}",
                 format_size(batch.bytes),
                 if batch.items.len() == 1 {
-                    "1 item".to_string()
+                    "1 项".to_string()
                 } else {
-                    format!("{} items", batch.items.len())
+                    format!("{} 项", batch.items.len())
                 }
             ),
             ..ViewHead::default()
@@ -554,7 +554,7 @@ impl View {
                         "".into()
                     } else {
                         format!(
-                            "From {}",
+                            "来自 {}",
                             Path::new(&item.original)
                                 .parent()
                                 .map(|p| p.display().to_string())
@@ -594,7 +594,7 @@ impl View {
             rows.push(QuarantineRow {
                 kind: VIEW_HEADING,
                 id: -1,
-                title: "This folder is empty".into(),
+                title: "此文件夹是空的".into(),
                 ..QuarantineRow::default()
             });
         }
@@ -618,7 +618,7 @@ impl View {
             rows.push(QuarantineRow {
                 kind: VIEW_HEADING,
                 id: -1,
-                title: format!("… and {more} more").into(),
+                title: format!("…… 还有 {more} 项").into(),
                 ..QuarantineRow::default()
             });
         }
@@ -669,9 +669,9 @@ pub fn rows(batches: &[QuarantineBatch], now: i64) -> Vec<CleanRow> {
              space for good. Nothing here is emptied on its own.",
             format_size(total(batches)),
             if batches.len() == 1 {
-                "one batch".to_string()
+                "一批".to_string()
             } else {
-                format!("{} batches", batches.len())
+                format!("{} 批", batches.len())
             }
         )
         .into(),
@@ -680,9 +680,9 @@ pub fn rows(batches: &[QuarantineBatch], now: i64) -> Vec<CleanRow> {
     }];
     rows.extend(batches.iter().map(|batch| {
         let who = if batch.by.is_empty() {
-            "deleted on this device".to_string()
+            "已在此设备上删除".to_string()
         } else {
-            format!("asked by {} from the Hub", batch.by)
+            format!("由 Hub 的 {} 请求", batch.by)
         };
         let reason = if batch.reason.is_empty() || batch_title(batch) == batch.reason {
             String::new()
@@ -691,7 +691,7 @@ pub fn rows(batches: &[QuarantineBatch], now: i64) -> Vec<CleanRow> {
         };
         // What's in it is the title; when and who come under it.
         let when = if now - batch.when < 60 {
-            "Just now".to_string()
+            "刚刚".to_string()
         } else {
             ago(now.max(0) as u64, batch.when.max(0) as u64)
         };
@@ -763,7 +763,7 @@ mod tests {
         assert_eq!(rows[1].kind, BATCH);
         assert_eq!(rows[1].action.as_str(), "a1-0");
         assert!(
-            rows[1].subtitle.contains("deleted on this device"),
+            rows[1].subtitle.contains("已在此设备上删除"),
             "{}",
             rows[1].subtitle
         );

@@ -88,7 +88,7 @@ pub struct Outcome {
 
 impl Outcome {
     pub fn summary(&self) -> String {
-        format!("Freed {}.{}", format_size(self.freed), self.details())
+        format!("已释放 {}:{}", format_size(self.freed), self.details())
     }
 
     /// The summary without its first sentence, for under the results
@@ -97,27 +97,27 @@ impl Outcome {
         let mut text = String::new();
         if self.quarantined > 0 {
             text.push_str(&format!(
-                " Moved {} to the quarantine; it's freed when you empty it.",
+                " 已将 {} 移到隔离区;清空它时释放空间。",
                 format_size(self.quarantined)
             ));
         }
         if !self.skipped.is_empty() {
             text.push_str(&format!(
-                " Skipped {} in use.",
+                " 跳过了正在使用的 {}。",
                 match self.skipped.len() {
-                    1 => "1 file".to_string(),
-                    n => format!("{n} files"),
+                    1 => "1 个文件".to_string(),
+                    n => format!("{n} 个文件"),
                 }
             ));
         }
         if self.refills > 0 {
             text.push_str(&format!(
-                " {} of that refills within days of normal use.",
+                " 其中 {} 在正常使用下几天内会重新填充。",
                 format_size(self.refills)
             ));
         }
         for (title, why) in &self.failed {
-            text.push_str(&format!(" {title}: {why}."));
+            text.push_str(&format!(" {title}:{why}。"));
         }
         text
     }
@@ -186,7 +186,7 @@ pub struct Step {
     /// What it held when looked at.
     pub bytes: u64,
     pub state: StepState,
-    /// "Freed 2.1 GB", "3 files in use stayed", or why it failed.
+    /// "Freed 2.1 GB", "3 个正在使用的文件保留了", or why it failed.
     pub detail: String,
 }
 
@@ -321,7 +321,7 @@ impl State {
     pub fn run_confirm_text(&self, index: usize) -> Option<String> {
         let command = self.command_of(index)?;
         Some(format!(
-            "Run “{}”? {} {}",
+            "运行“{}”?{} {}",
             command.shown, command.changes, command.undo
         ))
     }
@@ -387,13 +387,13 @@ impl State {
                 text.push(' ');
             }
             text.push_str(&format!(
-                "{} goes to the quarantine, where Put back returns it.",
+                "{} 进入隔离区,可用“放回”找回。",
                 format_size(aside)
             ));
         }
         if refills > 0 {
             text.push_str(&format!(
-                " {} of this refills within days of normal use.",
+                " 其中 {} 在正常使用下几天内会重新填充。",
                 format_size(refills)
             ));
         }
@@ -406,7 +406,7 @@ impl State {
         if busy {
             rows.push(JunkRow {
                 kind: NOTE,
-                title: "Looking in the known places…".into(),
+                title: "正在已知位置查找…".into(),
                 subtitle: "Temporary files, caches, the trash and old downloads. This takes a \
                            few seconds; nothing is deleted."
                     .into(),
@@ -418,8 +418,8 @@ impl State {
             if self.looked {
                 rows.push(JunkRow {
                     kind: NOTE,
-                    title: "Nothing to clean".into(),
-                    subtitle: "The known places are empty, or everything in them is in use.".into(),
+                    title: "没有可清理的内容".into(),
+                    subtitle: "已知位置是空的,或者其中所有内容都在使用中。".into(),
                     ..Default::default()
                 });
             }
@@ -450,7 +450,7 @@ impl State {
             for (index, finding) in in_category {
                 let mut subtitle = finding.rule.blurb.to_string();
                 if finding.rule.refills {
-                    subtitle.push_str(" Refills within days.");
+                    subtitle.push_str(" 几天内会重新填充。");
                 }
                 // A running program is said on its badge instead; the
                 // trash's blurb says already that emptying it is for good.
@@ -471,7 +471,7 @@ impl State {
                     enabled: finding.can_tick(),
                     open: self.open.contains(&index),
                     badge: if finding.running {
-                        format!("{} is open", finding.rule.app).into()
+                        format!("{} 正在打开", finding.rule.app).into()
                     } else {
                         "".into()
                     },
@@ -502,7 +502,7 @@ impl State {
         for (index, finding) in tools {
             let mut subtitle = finding.rule.blurb.to_string();
             if finding.rule.refills {
-                subtitle.push_str(" Refills within days.");
+                subtitle.push_str(" 几天内会重新填充。");
             }
             let command = command(finding.rule.id);
             let id = finding.rule.id;
@@ -516,7 +516,7 @@ impl State {
                 open: self.open.contains(&index),
                 // The first button: the settings page, when there is one.
                 action: if tool_url(finding.rule.tool).is_some() {
-                    "Open settings".into()
+                    "打开设置".into()
                 } else {
                     "".into()
                 },
@@ -526,8 +526,8 @@ impl State {
                     shown,
                 ) {
                     (false, _) => "".into(),
-                    (true, false) => "Show command".into(),
-                    (true, true) => "Hide command".into(),
+                    (true, false) => "显示命令".into(),
+                    (true, true) => "隐藏命令".into(),
                 },
                 ..Default::default()
             });
@@ -540,15 +540,15 @@ impl State {
                         if running {
                             "Running…".to_string()
                         } else if command.admin && !self.elevated {
-                            "Run as administrator".to_string()
+                            "以管理员身份运行".to_string()
                         } else {
-                            "Run".to_string()
+                            "运行".to_string()
                         },
                     ),
                     // Named only: copied and run by the person.
                     None => (
                         finding.rule.tool.to_string(),
-                        "Run it in a terminal.".to_string(),
+                        "在终端中运行。".to_string(),
                         String::new(),
                     ),
                 };
@@ -604,7 +604,7 @@ impl State {
                         "empty".into()
                     },
                     action: if crate::actions::CAN_REVEAL {
-                        "Show".into()
+                        "显示".into()
                     } else {
                         "".into()
                     },
@@ -617,7 +617,7 @@ impl State {
             rows.push(JunkRow {
                 kind: ITEM,
                 id: -1,
-                title: format!("… and {} more", all - listed).into(),
+                title: format!("…… 还有 {} 项", all - listed).into(),
                 ..Default::default()
             });
         }
@@ -629,8 +629,8 @@ impl State {
             return String::new();
         }
         match self.chosen_bytes() {
-            0 => "Tick what goes".into(),
-            bytes => format!("Free {}", format_size(bytes)),
+            0 => "勾选要删除的内容".into(),
+            bytes => format!("释放 {}", format_size(bytes)),
         }
     }
 
@@ -652,14 +652,14 @@ impl State {
             .filter(|f| f.rule.safety == Safety::UseTool)
             .count();
         let mut parts = vec![
-            format!("{ticked} ticked"),
-            format!("{check} to check first"),
+            format!("已勾选 {ticked}"),
+            format!("{check} 需先检查"),
         ];
         if tools > 0 {
             parts.push(format!("{tools} {}", tools_short()));
         }
         format!(
-            "{} · {} found in all",
+            "{} · 共发现 {}",
             parts.join(" · "),
             format_size(junk::total(&self.findings))
         )
@@ -677,7 +677,7 @@ impl State {
             0.0
         };
         let line = format!(
-            "{} of {} · {}",
+            "{} / {} · {}",
             format_size(state.bytes),
             format_size(state.total),
             count(state.files as usize, "file", "files")
@@ -691,13 +691,13 @@ impl State {
             return (String::new(), String::new(), Vec::new());
         };
         let headline = match (outcome.freed, outcome.quarantined) {
-            (0, 0) => "Nothing was freed".to_string(),
-            (0, aside) => format!("Moved {} to the quarantine", format_size(aside)),
-            (freed, _) => format!("Freed {}", format_size(freed)),
+            (0, 0) => "没有释放任何空间".to_string(),
+            (0, aside) => format!("已将 {} 移到隔离区", format_size(aside)),
+            (freed, _) => format!("已释放 {}", format_size(freed)),
         };
         let mut details = outcome.details().trim().to_string();
         if outcome.stopped {
-            details.insert_str(0, "Stopped before the end; what's left is still listed. ");
+            details.insert_str(0, "在结束前停止;剩余内容仍会列出。");
         }
         (headline, details.trim().to_string(), steps(&outcome.steps))
     }
@@ -713,7 +713,7 @@ impl State {
 
     /// Clean's junk cards.
     pub fn home_rows(&self, now: i64) -> Vec<HomeRow> {
-        let mut rows = vec![heading("Clean junk", "", None)];
+        let mut rows = vec![heading("清理垃圾", "", None)];
         if self.settings.checked > 0 && self.settings.found > 0 {
             rows.push(notice(
                 &format!(
@@ -726,15 +726,15 @@ impl State {
                      category, each saying what cleaning it means.",
                     crate::insights::ago(now.max(0) as u64, self.settings.checked.max(0) as u64)
                 ),
-                Some(("Review", OPEN)),
+                Some(("审查", OPEN)),
             ));
         } else {
             rows.push(notice(
-                "Find junk in the known places",
+                "在已知位置查找垃圾",
                 "Temporary files, crash dumps, browser and app caches, shader caches, build \
                  caches, the trash and old downloads. It takes seconds and needs no scan. \
                  Nothing is deleted until you tick it and confirm.",
-                Some(("Find junk", FIND)),
+                Some(("查找垃圾", FIND)),
             ));
         }
         rows
@@ -743,11 +743,11 @@ impl State {
     /// The reminder, a line in Settings.
     pub fn settings_row(&self) -> HomeRow {
         crate::home::choice(
-            "Remind me about junk",
+            "提醒我清理垃圾",
             "FreeSize looks in the known places and says on Clean when junk piles up. It \
              never cleans anything by itself.",
             REMIND,
-            &["Off", "Once a week", "Once a day"],
+            &["关闭", "每周一次", "每天一次"],
             REMIND_CHOICES
                 .iter()
                 .position(|c| *c == self.settings.remind)
@@ -762,9 +762,9 @@ fn item_id(finding: usize, item: usize) -> i32 {
 
 /// A settings page the tool's text names, as something `open_url` opens.
 pub fn tool_url(tool: &str) -> Option<&'static str> {
-    if tool.starts_with("Settings → System → Storage") {
+    if tool.starts_with("设置 → 系统 → 存储") {
         Some("ms-settings:storagesense")
-    } else if tool.starts_with("System Settings → General → Software Update") {
+    } else if tool.starts_with("系统设置 → 通用 → 软件更新") {
         Some("x-apple.systempreferences:com.apple.Software-Update-Settings.extension")
     } else {
         None
@@ -781,7 +781,7 @@ static PHONE_RULES: [Rule; 4] = [
     phone_rule(
         PHONE_TRASH,
         Category::Trash,
-        "Trash",
+        "回收站",
         "Photos and videos you deleted in the last 30 days, which take space until Android \
          removes them for good. Android may ask once more, then deletes them for good: they \
          don't go to the quarantine.",
@@ -790,14 +790,14 @@ static PHONE_RULES: [Rule; 4] = [
     phone_rule(
         "installers",
         Category::Trash,
-        "Old app installers",
-        "APK files in Download. Installers FreeSize saved for reinstalling apps are kept.",
+        "旧的应用安装包",
+        "Download 中的 APK 文件。FreeSize 为重新安装应用而保存的安装包会保留在此。",
         Safety::CheckFirst,
     ),
     phone_rule(
         "thumbnails",
         Category::System,
-        "Thumbnail cache",
+        "缩略图缓存",
         "Old preview images in DCIM/.thumbnails. Gallery apps make new ones when they need \
          them.",
         Safety::Safe,
@@ -805,8 +805,8 @@ static PHONE_RULES: [Rule; 4] = [
     phone_rule(
         "leftovers",
         Category::Trash,
-        "Leftovers of removed apps",
-        "Folders in Android/media of apps that are no longer installed.",
+        "已移除应用的残留",
+        "已卸载应用在 Android/media 中的文件夹。",
         Safety::CheckFirst,
     ),
 ];
@@ -892,21 +892,21 @@ pub fn phone_findings(found: &[crate::cleanup::Junk]) -> Vec<Finding> {
 /// The section of rules cleaned with the system's own tools.
 fn tools_title() -> &'static str {
     if cfg!(windows) {
-        "Clean with Windows' own tools"
+        "用 Windows 自带的工具清理"
     } else if cfg!(target_os = "macos") {
-        "Clean with macOS's own tools"
+        "用 macOS 自带的工具清理"
     } else if cfg!(target_os = "android") {
-        "Clean with Android's own tools"
+        "用 Android 自带的工具清理"
     } else {
-        "Clean with the system's own tools"
+        "用系统自带的工具清理"
     }
 }
 
 fn tools_short() -> &'static str {
     if cfg!(windows) {
-        "with Windows' tools"
+        "用 Windows 的工具"
     } else {
-        "with the system's tools"
+        "用系统的工具"
     }
 }
 
@@ -917,7 +917,7 @@ fn steps(steps: &[Step]) -> Vec<JunkStep> {
             title: step.title.as_str().into(),
             detail: match step.state {
                 StepState::Waiting => format_size(step.bytes),
-                StepState::Left => "Not cleaned: stopped before it".to_string(),
+                StepState::Left => "未清理:在它之前停止了".to_string(),
                 _ => step.detail.clone(),
             }
             .into(),
@@ -948,8 +948,8 @@ const COMMANDS: &[(&str, Command)] = &[
             program: "powercfg",
             args: &["/h", "off"],
             shown: "powercfg /h off",
-            changes: "Hibernation and Fast Startup turn off, and Windows deletes hiberfil.sys.",
-            undo: "To turn them back on: powercfg /h on, as administrator.",
+            changes: "休眠和快速启动将关闭,Windows 会删除 hiberfil.sys。",
+            undo: "要重新开启:以管理员身份运行 powercfg /h on。",
             admin: true,
         },
     ),
@@ -963,7 +963,7 @@ const COMMANDS: &[(&str, Command)] = &[
                 "Delete-DeliveryOptimizationCache -Force",
             ],
             shown: "Delete-DeliveryOptimizationCache -Force",
-            changes: "Windows empties its cache of update files kept for other PCs.",
+            changes: "Windows 会清空为其他电脑保留的更新文件缓存。",
             undo: "Nothing to undo: Windows downloads update files again when it needs them.",
             admin: true,
         },
@@ -974,8 +974,8 @@ const COMMANDS: &[(&str, Command)] = &[
             program: "xcrun",
             args: &["simctl", "delete", "unavailable"],
             shown: "xcrun simctl delete unavailable",
-            changes: "Xcode removes simulators whose runtime isn't installed any more.",
-            undo: "Add simulators again in Xcode's Devices and Simulators window.",
+            changes: "Xcode 会移除运行时已不再安装的模拟器。",
+            undo: "在 Xcode 的 Devices and Simulators 窗口中重新添加模拟器。",
             admin: false,
         },
     ),
@@ -985,8 +985,8 @@ const COMMANDS: &[(&str, Command)] = &[
             program: "journalctl",
             args: &["--vacuum-size=200M"],
             shown: "sudo journalctl --vacuum-size=200M",
-            changes: "systemd keeps the newest 200 MB of logs and deletes the older ones.",
-            undo: "Deleted logs can't be brought back.",
+            changes: "systemd 保留最新的 200 MB 日志并删除更早的。",
+            undo: "已删除的日志无法恢复。",
             admin: true,
         },
     ),
@@ -996,7 +996,7 @@ const COMMANDS: &[(&str, Command)] = &[
             program: "apt-get",
             args: &["clean"],
             shown: "sudo apt clean",
-            changes: "apt deletes the package files of what it already installed.",
+            changes: "apt 会删除已安装包的文件。",
             undo: "Nothing to undo: apt downloads a package again if it needs it.",
             admin: true,
         },
@@ -1007,7 +1007,7 @@ const COMMANDS: &[(&str, Command)] = &[
             program: "dnf",
             args: &["clean", "all"],
             shown: "sudo dnf clean all",
-            changes: "dnf deletes its downloaded packages and metadata.",
+            changes: "dnf 会删除已下载的包和元数据。",
             undo: "Nothing to undo: dnf downloads them again when it needs them.",
             admin: true,
         },
@@ -1018,7 +1018,7 @@ const COMMANDS: &[(&str, Command)] = &[
             program: "paccache",
             args: &["-r"],
             shown: "sudo paccache -r",
-            changes: "pacman's cache keeps the three newest versions of each package.",
+            changes: "pacman 缓存保留每个包的三个最新版本。",
             undo: "Older versions can't be brought back from the cache.",
             admin: true,
         },
@@ -1072,7 +1072,7 @@ pub fn run_command(command: &Command, elevated: bool) -> Result<String, String> 
         let output = process
             .stdin(std::process::Stdio::null())
             .output()
-            .map_err(|e| format!("couldn't start {}: {e}", command.program))?;
+            .map_err(|e| format!("无法启动 {}:{e}", command.program))?;
         let mut text = String::from_utf8_lossy(&output.stdout).into_owned();
         text.push_str(&String::from_utf8_lossy(&output.stderr));
         // The last lines say how it went; the rest is progress.
@@ -1085,7 +1085,7 @@ pub fn run_command(command: &Command, elevated: bool) -> Result<String, String> 
                 tail
             })
         } else if tail.is_empty() {
-            Err(format!("it stopped with {}", output.status))
+            Err(format!("它以 {} 停止了", output.status))
         } else {
             Err(tail)
         }
@@ -1124,10 +1124,10 @@ pub fn clean(chosen: Vec<Finding>, progress: &Progress) -> Outcome {
         progress.update(|state| state.steps[index].state = StepState::Running);
         let title = finding.rule.title;
         let result: Result<cleaner::Outcome, String> = if finding.running {
-            Err(format!("{} is open; close it first", finding.rule.app))
+            Err(format!("{} 正在打开;请先关闭", finding.rule.app))
         } else {
             match finding.rule.safety {
-                Safety::UseTool => Err(format!("use its own tool: {}", finding.rule.tool)),
+                Safety::UseTool => Err(format!("使用它自己的工具:{}", finding.rule.tool)),
                 Safety::Safe => {
                     let mut done = cleaner::Outcome::default();
                     for item in &finding.items {
@@ -1162,7 +1162,7 @@ pub fn clean(chosen: Vec<Finding>, progress: &Progress) -> Outcome {
                     let paths: Vec<PathBuf> =
                         finding.items.iter().flat_map(|i| i.paths()).collect();
                     let (bytes, errors) =
-                        crate::quarantine::delete_group(&batch, "Clean junk", title, &paths);
+                        crate::quarantine::delete_group(&batch, "清理垃圾", title, &paths);
                     progress.update(|state| {
                         state.bytes += bytes;
                         state.files += finding.files;
@@ -1270,7 +1270,7 @@ mod tests {
         // Rules only the system's tools clean come last, without a box.
         assert_eq!(kinds, [CATEGORY, RULE, CATEGORY, RULE, CATEGORY, TOOL]);
         assert_eq!(rows[5].title, "Downloaded packages (apt)");
-        assert_eq!(rows[5].second, "Show command");
+        assert_eq!(rows[5].second, "显示命令");
         assert_eq!(rows[5].action, "");
         assert!(rows[1].enabled && rows[1].ticked);
         assert!(
@@ -1314,7 +1314,7 @@ mod tests {
         let rows = state.rows(false);
         let command = rows.iter().find(|r| r.kind == COMMAND).unwrap();
         assert_eq!(command.title, "sudo apt clean");
-        assert_eq!(command.action, "Run as administrator");
+        assert_eq!(command.action, "以管理员身份运行");
         assert!(
             state
                 .run_confirm_text(0)
@@ -1405,7 +1405,7 @@ mod tests {
                 why: "busy".into(),
             }],
             refills: 400,
-            failed: vec![("Chrome's cache".into(), "Chrome is running".into())],
+            failed: vec![("Chrome 的缓存".into(), "Chrome 正在运行".into())],
             ..Outcome::default()
         };
         assert_eq!(

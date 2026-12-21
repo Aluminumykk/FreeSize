@@ -81,7 +81,7 @@ fn round(data_dir: &Path) -> Answer {
         Ok(Some(state)) => state,
         Ok(None) => return answer,
         Err(err) => {
-            android::log(&format!("background: couldn't read the pairing: {err}"));
+            android::log(&format!("后台:无法读取配对:{err}"));
             return answer;
         }
     };
@@ -91,11 +91,11 @@ fn round(data_dir: &Path) -> Answer {
     // Reports: the kept ones first, then fresh.
     let sent = crate::hub::send_pending(&client, &hub_path);
     if sent > 0 {
-        android::log(&format!("background: sent {sent} kept report(s)"));
+        android::log(&format!("后台:已发送 {sent} 份保留的报告"));
     }
     let report = fresh_report(&state, data_dir);
     if let Err(err) = client.report(&report) {
-        android::log(&format!("background: couldn't report: {err}"));
+        android::log(&format!("后台:无法报告:{err}"));
         crate::hub::save_pending(&hub_path, &report);
         // The Hub is out of reach; polling would fail the same way.
         return answer;
@@ -105,7 +105,7 @@ fn round(data_dir: &Path) -> Answer {
     let policy = crate::hub::policy(&hub_path);
     match client.poll(POLL_WAIT) {
         Ok(response) => notices(&hub_path, state, &transport, &policy, response, &mut answer),
-        Err(err) => android::log(&format!("background: couldn't poll: {err}")),
+        Err(err) => android::log(&format!("后台:无法轮询:{err}")),
     }
     answer
 }
@@ -140,7 +140,7 @@ fn fresh_report(state: &AgentState, data_dir: &Path) -> Report {
     if due {
         match crate::apps::collect() {
             Ok(apps) => report.apps = Some(crate::hub::apps_report(&apps)),
-            Err(err) => android::log(&format!("background: couldn't measure the apps: {err}")),
+            Err(err) => android::log(&format!("后台:无法测量应用:{err}")),
         }
         {
             use freesize_core::junk::{Env, Platform, find, running_programs};
@@ -176,7 +176,7 @@ fn notices(
                 let _ = state.save(hub_path);
             }
             Ok(false) => {}
-            Err(err) => android::log(&format!("background: the Hub asked to move: {err}")),
+            Err(err) => android::log(&format!("后台:Hub 要求移动:{err}")),
         }
     }
     let client = Client::new(&state, transport);
@@ -196,9 +196,9 @@ fn notices(
                 // Approved for a while, but nothing runs with the app closed.
                 answer.notices.push(Notice {
                     tag: request.command.id.clone(),
-                    title: "A request from the Hub is waiting".into(),
+                    title: "有一个来自 Hub 的请求在等待".into(),
                     text: format!(
-                        "{} It runs when you open FreeSize.",
+                        "{} 它在你打开 FreeSize 时运行。",
                         first_line(&request.command, None)
                     ),
                 });
@@ -208,7 +208,7 @@ fn notices(
                 let _ = client.update(&id, &update(CommandState::Shown, ""));
                 answer.notices.push(Notice {
                     tag: id,
-                    title: "A request from the Hub".into(),
+                    title: "来自 Hub 的请求".into(),
                     text: format!("{} {open}", first_line(&request.command, None)),
                 });
             }
@@ -220,7 +220,7 @@ fn notices(
         };
         answer.notices.push(Notice {
             tag: command.id.clone(),
-            title: format!("{} asks for your approval", request.device_name),
+            title: format!("{} 请求你的批准", request.device_name),
             text: format!(
                 "{} {open}",
                 first_line(&command, Some(&request.device_name))
@@ -237,7 +237,7 @@ fn first_line(command: &freesize_proto::Command, device: Option<&str>) -> String
         .next()
         .unwrap_or_else(|| command.action.summary());
     if device.is_none() && matches!(command.action, freesize_proto::Action::Delete { .. }) {
-        line = line.replace("permanently delete", "move to the quarantine");
+        line = line.replace("彻底删除", "移到隔离区");
     }
     line
 }

@@ -113,12 +113,12 @@ impl Section {
 
     pub fn label(self) -> &'static str {
         match self {
-            Section::Home => "Home",
-            Section::Clean => "Clean",
-            Section::Apps => "Apps",
-            Section::Quarantine => "Quarantine",
+            Section::Home => "首页",
+            Section::Clean => "清理",
+            Section::Apps => "应用",
+            Section::Quarantine => "隔离区",
             Section::Hub => "Hub",
-            Section::Settings => "Settings",
+            Section::Settings => "设置",
         }
     }
 
@@ -208,7 +208,7 @@ pub struct HubCard {
     /// The Hub's name when connected.
     pub hub: Option<String>,
     pub status: String,
-    /// Requests set aside with "Not now".
+    /// Requests set aside with "暂不".
     pub waiting: usize,
 }
 
@@ -219,7 +219,7 @@ pub fn rows(apps: &AppsState, options: Options<'_>) -> Vec<HomeRow> {
     let mut rows = Vec::new();
     match options.section {
         Section::Home => {
-            rows.push(heading("Choose a drive or folder to analyze", "", None));
+            rows.push(heading("选择要分析的驱动器或文件夹", "", None));
             rows.extend(
                 locations::list()
                     .iter()
@@ -229,14 +229,14 @@ pub fn rows(apps: &AppsState, options: Options<'_>) -> Vec<HomeRow> {
             if let Some(card) = options.hub.filter(|c| c.hub.is_some() && c.waiting > 0) {
                 rows.push(waiting_row(card));
             }
-            let title = "Apps & system";
+            let title = "应用与系统";
             if let Some(state) = apps_state_rows(apps, title) {
                 rows.extend(state);
             } else if let AppsState::Ready(report) = apps {
                 if options.refreshing {
-                    rows.push(heading(title, "Updating…", None));
+                    rows.push(heading(title, "更新中…", None));
                 } else {
-                    rows.push(heading(title, "", Some(("Refresh", REFRESH_APPS))));
+                    rows.push(heading(title, "", Some(("刷新", REFRESH_APPS))));
                 }
                 if let Some(space) = disk_space(&locations::default_path()) {
                     rows.push(breakdown_row(report, space));
@@ -248,27 +248,27 @@ pub fn rows(apps: &AppsState, options: Options<'_>) -> Vec<HomeRow> {
             if let AppsState::Ready(report) = apps {
                 let cards = free_up_rows(report, options);
                 if cards.is_empty() {
-                    rows.push(heading("Free up space", "", None));
+                    rows.push(heading("释放空间", "", None));
                     rows.push(notice(
-                        "Nothing worth freeing right now",
+                        "目前没有值得释放的空间",
                         "No big caches, old installers, trash or leftovers turned up. Scan \
                          your storage on Home to see what takes the space.",
                         None,
                     ));
                 }
                 rows.extend(cards);
-            } else if let Some(state) = apps_state_rows(apps, "Free up space") {
+            } else if let Some(state) = apps_state_rows(apps, "释放空间") {
                 rows.extend(state);
             }
         }
         Section::Apps => {
-            if let Some(state) = apps_state_rows(apps, "Your apps") {
+            if let Some(state) = apps_state_rows(apps, "你的应用") {
                 rows.extend(state);
             } else if let AppsState::Ready(report) = apps {
                 if options.refreshing {
-                    rows.push(heading("Your apps", "Updating…", None));
+                    rows.push(heading("你的应用", "更新中…", None));
                 } else {
-                    rows.push(heading("Your apps", "", Some(("Refresh", REFRESH_APPS))));
+                    rows.push(heading("你的应用", "", Some(("刷新", REFRESH_APPS))));
                 }
                 rows.extend(
                     View::ALL
@@ -296,28 +296,28 @@ fn apps_state_rows(apps: &AppsState, title: &str) -> Option<Vec<HomeRow>> {
         AppsState::Unsupported | AppsState::Ready(_) => return None,
         AppsState::NeedsAccess { asked } => {
             rows.push(notice(
-                "See what apps and Android are using",
+                "查看应用和 Android 正在使用什么",
                 "Most of a phone's storage is app data and the system, which Android hides \
                  from file scans. Allow Usage access and FreeSize can show how much space \
                  each app takes.",
-                Some(("Allow usage access", GRANT_USAGE_ACCESS)),
+                Some(("允许使用情况访问", GRANT_USAGE_ACCESS)),
             ));
             if *asked {
                 rows.push(notice(
-                    "Switch greyed out, or “App was denied access”?",
+                    "开关呈灰色,或显示“应用被拒绝访问”?",
                     "Android blocks Usage access for apps installed from a downloaded file \
                      until you allow it. Open FreeSize's app info, tap ⋮ in the top corner, \
                      choose “Allow restricted settings” and confirm. Then tap Allow usage \
                      access again.",
-                    Some(("Open FreeSize's app info", OPEN_APP_INFO)),
+                    Some(("打开 FreeSize 的应用信息", OPEN_APP_INFO)),
                 ));
             }
         }
-        AppsState::Loading => rows.push(notice("Measuring apps…", "", None)),
+        AppsState::Loading => rows.push(notice("正在测量应用…", "", None)),
         AppsState::Failed(err) => rows.push(notice(
-            "Couldn't measure apps",
+            "无法测量应用",
             err,
-            Some(("Try again", REFRESH_APPS)),
+            Some(("重试", REFRESH_APPS)),
         )),
     }
     Some(rows)
@@ -375,9 +375,9 @@ fn page_rows(report: &AppReport, view: View, options: Options<'_>) -> Vec<HomeRo
     let toggle = if view == View::Removed {
         ""
     } else if options.bubbles {
-        "List"
+        "列表"
     } else {
-        "Bubbles"
+        "气泡图"
     };
     let (count, bytes) = group_size(report, view);
     let mut rows = vec![HomeRow {
@@ -410,11 +410,11 @@ fn page_rows(report: &AppReport, view: View, options: Options<'_>) -> Vec<HomeRo
                 .unwrap_or_default()
                 .into(),
             subtitle: if zoomed.is_some() {
-                "Tap a part for the app's details; Saved files opens them.".into()
+                "点按某部分查看应用详情;“已保存的文件”会打开它们。".into()
             } else {
-                "Tap an app to see what its space is made of.".into()
+                "点按应用查看其空间的构成。".into()
             },
-            action: if zoomed.is_some() { "Back" } else { "" }.into(),
+            action: if zoomed.is_some() { "返回" } else { "" }.into(),
             key: ZOOM_OUT.into(),
             ..Default::default()
         });
@@ -467,7 +467,7 @@ fn page_rows(report: &AppReport, view: View, options: Options<'_>) -> Vec<HomeRo
         rows.extend(apps.into_iter().map(|app| app_row(app, largest, report)));
     }
     if rows.len() == before {
-        rows.push(notice("Nothing left in this group.", "", None));
+        rows.push(notice("此组中没有剩余内容。", "", None));
     }
     rows
 }
@@ -486,7 +486,7 @@ fn drive_row(location: &locations::Location, drives: Option<&DriveLog>) -> HomeR
     let (detail, fraction) = match space {
         Some(space) => (
             format!(
-                "{} free of {}",
+                "{} / {} 空闲",
                 format_size(space.free),
                 format_size(space.total)
             ),
@@ -571,7 +571,7 @@ fn cache_card(report: &AppReport, options: &Options<'_>, cache: u64) -> HomeRow 
     let mut text = String::new();
     if let Some(freed) = options.cache_freed {
         text.push_str(&format!(
-            "Android's cache cleaner freed {} last time. ",
+            "Android 的缓存清理上次释放了 {}。",
             format_size(freed)
         ));
     }
@@ -593,20 +593,20 @@ fn cache_card(report: &AppReport, options: &Options<'_>, cache: u64) -> HomeRow 
         (None, true) => "Its cache cleaner only empties the part in shared storage, usually \
                          small; for the rest, clear the apps under Biggest caches one by one."
             .into(),
-        (None, false) => "To free it now, clear the apps under Biggest caches one by one.".into(),
+        (None, false) => "要现在释放,请逐个清理“最大的缓存”下的应用。".into(),
     });
     let clear_label = match shared {
-        Some(bytes) => format!("Clear {}", format_size(bytes)),
-        None => "Clear shared cache".into(),
+        Some(bytes) => format!("清除 {}", format_size(bytes)),
+        None => "清除共享缓存".into(),
     };
     let biggest = format!("{VIEW_PREFIX}{}", View::Cache.id());
     let action = if can_clear {
         (clear_label.as_str(), CLEAR_CACHE)
     } else {
-        ("Biggest caches", biggest.as_str())
+        ("最大的缓存", biggest.as_str())
     };
     notice(
-        &format!("App caches: {}", format_size(cache)),
+        &format!("应用缓存:{}", format_size(cache)),
         &text,
         Some(action),
     )
@@ -616,11 +616,11 @@ fn in_view(report: &AppReport, app: &AppUsage, view: View) -> bool {
     view.contains(app, report.usage_known, report.now)
 }
 
-/// The "Free up space" section: clearing every app's cache, the trash, old
+/// The "释放空间" section: clearing every app's cache, the trash, old
 /// installers, the thumbnail cache and leftovers of removed apps.
 fn free_up_rows(report: &AppReport, options: Options<'_>) -> Vec<HomeRow> {
     const CACHE_WORTH_IT: u64 = 50 * 1024 * 1024;
-    let title = "Free up space";
+    let title = "释放空间";
     if !options.storage_access {
         return vec![
             heading(title, "", None),
@@ -628,7 +628,7 @@ fn free_up_rows(report: &AppReport, options: Options<'_>) -> Vec<HomeRow> {
                 "Find the trash, old installers and more",
                 "FreeSize needs All files access to look through your files for space you \
                  can free, and to clear every app's cache.",
-                Some(("Grant access", GRANT_STORAGE)),
+                Some(("授予访问权限", GRANT_STORAGE)),
             ),
         ];
     }
@@ -673,18 +673,18 @@ fn hub_rows(card: &HubCard) -> Vec<HomeRow> {
     let mut rows = vec![heading("FreeSize Hub", "", None)];
     match &card.hub {
         None => rows.push(notice(
-            "Connect to a FreeSize Hub",
+            "连接到 FreeSize Hub",
             "Show this device's storage in your Hub's dashboard, next to your other devices. \
              The Hub can ask this device to free space; nothing happens unless you approve it \
              here.",
-            Some(("Connect", HUB_CONNECT)),
+            Some(("连接", HUB_CONNECT)),
         )),
         Some(name) => {
             if card.waiting > 0 {
                 rows.push(waiting_row(card));
             }
             let status = if card.status.is_empty() {
-                format!("Connected to {name}")
+                format!("已连接到 {name}")
             } else {
                 card.status.clone()
             };
@@ -692,7 +692,7 @@ fn hub_rows(card: &HubCard) -> Vec<HomeRow> {
                 &status,
                 "Sends a summary after each scan. Anything the Hub asks for is shown here to \
                  approve or deny first.",
-                Some(("Hub settings", HUB_SETTINGS)),
+                Some(("Hub 设置", HUB_SETTINGS)),
             ));
         }
     }
@@ -704,11 +704,11 @@ fn waiting_row(card: &HubCard) -> HomeRow {
     notice(
         &count(
             card.waiting,
-            "request waiting for you",
-            "requests waiting for you",
+            "有一个请求在等你",
+            "有请求在等你",
         ),
-        "Set aside with Not now. The Hub withdraws requests after a day.",
-        Some(("Review", HUB_REVIEW)),
+        "用“暂不”搁置。Hub 在一天后撤回请求。",
+        Some(("审查", HUB_REVIEW)),
     )
 }
 
@@ -723,17 +723,17 @@ pub fn hub_sheet(state: &freesize_agent::AgentState, status: &str, now: i64) -> 
         ),
     ];
     // Good news is a plain line; only trouble goes in the highlighted note.
-    let fine = status.starts_with("Connected");
+    let fine = status.starts_with("已连接");
     if fine {
-        facts.insert(0, format!("{status}."));
+        facts.insert(0, format!("{status}。"));
     }
     let grants: Vec<_> = state.grants.iter().filter(|g| g.expires > now).collect();
     if grants.is_empty() {
-        facts.push("Every request from the Hub asks you first.".into());
+        facts.push("Hub 的每个请求都会先询问你。".into());
     }
     for grant in &grants {
         facts.push(format!(
-            "{} may {} without asking for {} more minutes.",
+            "{} 可能会{}而无需再询问 {} 分钟。",
             grant.admin_name,
             grant.kind.label(),
             ((grant.expires - now) / 60).max(1)
@@ -741,13 +741,13 @@ pub fn hub_sheet(state: &freesize_agent::AgentState, status: &str, now: i64) -> 
     }
     let mut actions = Vec::new();
     if !grants.is_empty() {
-        actions.push((sheet::HUB_REVOKE, "End grants".to_string(), false));
+        actions.push((sheet::HUB_REVOKE, "结束授权".to_string(), false));
     }
-    actions.push((sheet::HUB_DISCONNECT, "Disconnect".to_string(), false));
-    actions.push((sheet::CLOSE, "Close".to_string(), true));
+    actions.push((sheet::HUB_DISCONNECT, "断开连接".to_string(), false));
+    actions.push((sheet::CLOSE, "关闭".to_string(), true));
     Sheet {
         title: state.hub_name.clone(),
-        subtitle: format!("{} · Hub key {}", state.hub, state.hub_key.fingerprint()),
+        subtitle: format!("{} · Hub 密钥 {}", state.hub, state.hub_key.fingerprint()),
         facts,
         note: if fine {
             String::new()
@@ -784,16 +784,16 @@ fn junk_card(found: &[&Junk]) -> HomeRow {
         .iter()
         .map(|j| {
             let name = match j.kind {
-                JunkKind::Trash => "the trash",
-                JunkKind::Installers => "old installers",
+                JunkKind::Trash => "回收站",
+                JunkKind::Installers => "旧安装包",
                 JunkKind::Thumbnails => "thumbnails",
-                JunkKind::Leftovers => "leftovers of removed apps",
-                JunkKind::OldDownloads => "old downloads",
-                JunkKind::ScreenRecordings => "screen recordings",
-                JunkKind::EmptyFolders => "empty folders",
+                JunkKind::Leftovers => "已移除应用的残留",
+                JunkKind::OldDownloads => "旧下载",
+                JunkKind::ScreenRecordings => "屏幕录制",
+                JunkKind::EmptyFolders => "空文件夹",
             };
             if j.bytes > 0 {
-                format!("{name} ({})", format_size(j.bytes))
+                format!("{name}({})", format_size(j.bytes))
             } else {
                 name.to_string()
             }
@@ -804,12 +804,12 @@ fn junk_card(found: &[&Junk]) -> HomeRow {
         list = first.to_uppercase() + &list[1..];
     }
     notice(
-        &format!("Clean junk: {}", format_size(total)),
+        &format!("清理垃圾:{}", format_size(total)),
         &format!(
             "{list}. Tick what goes on the next screen; nothing is deleted until you \
              confirm."
         ),
-        Some(("Review", crate::junk::OPEN)),
+        Some(("审查", crate::junk::OPEN)),
     )
 }
 
@@ -823,13 +823,13 @@ fn review_row(review: &Review) -> HomeRow {
                 .map(|place| short_folder(&place.folder))
                 .collect();
             (
-                format!("Look through old screenshots: {size}"),
+                format!("查看旧屏幕截图:{size}"),
                 format!(
                     "{} older than a month in {}. Screenshots are often needed only for a \
                      moment: open them, collect the ones you're done with and delete them \
                      together.",
                     count(review.files as usize, "screenshot", "screenshots"),
-                    folders.join(" and ")
+                    folders.join(" 和 ")
                 ),
             )
         }
@@ -845,15 +845,15 @@ fn review_row(review: &Review) -> HomeRow {
             apps.sort_by_key(|(_, bytes)| std::cmp::Reverse(*bytes));
             let named: Vec<String> = apps
                 .iter()
-                .map(|(name, bytes)| format!("{name} ({})", format_size(*bytes)))
+                .map(|(name, bytes)| format!("{name}({})", format_size(*bytes)))
                 .collect();
             let list = match named.as_slice() {
                 [] => String::new(),
                 [one] => one.clone(),
-                [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+                [rest @ .., last] => format!("{} 和 {last}", rest.join(", ")),
             };
             (
-                format!("Look through chat media: {size}"),
+                format!("查看聊天媒体:{size}"),
                 format!(
                     "Photos, videos and voice notes saved by {list}. Chats keep everything \
                      anyone ever sent you; Review lists the biggest files first."
@@ -862,14 +862,14 @@ fn review_row(review: &Review) -> HomeRow {
         }
     };
     let key = format!("{REVIEW_PREFIX}{}", review.kind.id());
-    notice(&title, &text, Some(("Review", &key)))
+    notice(&title, &text, Some(("审查", &key)))
 }
 
 /// The sheet listing the folders of a review with more than one.
 pub fn review_sheet(review: &Review, ids: &[&'static str]) -> Sheet {
     let what = match review.kind {
-        ReviewKind::Screenshots => "Old screenshots",
-        ReviewKind::ChatMedia => "Chat media",
+        ReviewKind::Screenshots => "旧屏幕截图",
+        ReviewKind::ChatMedia => "聊天媒体",
     };
     let mut actions: Vec<(&'static str, String, bool)> = review
         .places
@@ -885,11 +885,11 @@ pub fn review_sheet(review: &Review, ids: &[&'static str]) -> Sheet {
             (id, label, false)
         })
         .collect();
-    actions.push((sheet::CLOSE, "Close".into(), false));
+    actions.push((sheet::CLOSE, "关闭".into(), false));
     Sheet {
         title: what.into(),
         subtitle: format!(
-            "{} in {}",
+            "{} 位于 {}",
             format_size(review.bytes),
             count(review.files as usize, "file", "files")
         ),
@@ -915,7 +915,7 @@ pub fn junk_confirm(junk: &Junk) -> String {
         ),
         JunkKind::Installers => format!(
             "Move {} from Download to the quarantine ({size})?",
-            count(n, "APK file", "APK files")
+            count(n, "APK 文件", "APK 文件")
         ),
         JunkKind::Thumbnails => {
             format!(
@@ -931,15 +931,15 @@ pub fn junk_confirm(junk: &Junk) -> String {
         JunkKind::OldDownloads => format!(
             "Move {} from Download to the quarantine ({size})? Put back returns them; the \
              space is freed when you empty the quarantine.",
-            count(n, "old file", "old files")
+            count(n, "旧文件", "旧文件")
         ),
         JunkKind::ScreenRecordings => format!(
             "Move {} to the quarantine ({size})? Put back returns them.",
-            count(n, "screen recording", "screen recordings")
+            count(n, "屏幕录制", "屏幕录制")
         ),
         JunkKind::EmptyFolders => format!(
             "Move {} to the quarantine? They hold nothing; Put back returns them.",
-            count(n, "empty folder", "empty folders")
+            count(n, "空文件夹", "空文件夹")
         ),
     }
 }
@@ -978,7 +978,7 @@ fn media_row(media: &MediaUse, app: &AppUsage, largest: u64, report: &AppReport)
         kind: APP,
         title: title.as_str().into(),
         subtitle: format!(
-            "{}, mostly in {}",
+            "{},主要在 {}",
             count(media.files as usize, "file", "files"),
             folder_name(&media.folder)
         )
@@ -1094,26 +1094,26 @@ fn explanation(view: View, options: Options<'_>) -> String {
 fn tags(app: &AppUsage, report: &AppReport) -> String {
     let mut tags = vec![Source::of(app).tag().to_string()];
     if app.archived {
-        tags.push("Archived".into());
+        tags.push("已归档".into());
     } else if let Some(reason) = &app.protected {
         if !app.own {
             tags.push(capitalized(reason));
         }
     } else if report.usage_known && !app.system {
         tags.push(match app.last_opened {
-            Some(t) => format!("opened {}", ago(report.now, t)),
+            Some(t) => format!("打开于 {}", ago(report.now, t)),
             None => never_opened(app, report.now).into(),
         });
     }
     if let Some(growth) = app.growth.filter(|_| insights::growing(app)) {
         tags.push(format!(
-            "+{} in {} days",
+            "{} 天后 +{}",
             format_size(growth.bytes.unsigned_abs()),
             growth.days
         ));
     }
     if let Some(media) = media_of(report, &app.package).filter(|m| m.bytes >= MEDIA_TAG) {
-        tags.push(format!("{} of files", format_size(media.bytes)));
+        tags.push(format!("{} 的文件", format_size(media.bytes)));
     }
     tags.join(" · ")
 }
@@ -1124,8 +1124,8 @@ fn media_of<'a>(report: &'a AppReport, package: &str) -> Option<&'a MediaUse> {
 
 fn never_opened(app: &AppUsage, now: u64) -> &'static str {
     match app.installed_at {
-        Some(t) if now.saturating_sub(t) < USAGE_HISTORY => "never opened",
-        _ => "not opened in 2 years",
+        Some(t) if now.saturating_sub(t) < USAGE_HISTORY => "从未打开",
+        _ => "2 年未打开",
     }
 }
 
@@ -1152,7 +1152,7 @@ fn removed_row(entry: &Entry, now: u64) -> HomeRow {
     HomeRow {
         kind: APP,
         title: title.as_str().into(),
-        subtitle: format!("Removed {removed} · was {}", format_size(entry.size)).into(),
+        subtitle: format!("已移除 {removed} · 原先 {}", format_size(entry.size)).into(),
         tags: Source::of(&app).tag().into(),
         warn: hard_to_get_back(&app),
         key: format!("{REMOVED_PREFIX}{}", entry.package).into(),
@@ -1166,20 +1166,20 @@ fn breakdown_row(report: &AppReport, space: DiskSpace) -> HomeRow {
     let mut notes = Vec::new();
     if b.cache > 0 {
         notes.push(format!(
-            "{} of the apps' space is cache they can rebuild.",
+            "应用空间中 {} 是它们可以重建的缓存。",
             format_size(b.cache)
         ));
     }
     if b.outside >= GB {
         notes.push(format!(
-            "Android itself takes about {} more, outside this space.",
+            "Android 本身还占用约 {},不在此空间内。",
             format_size(b.outside)
         ));
     }
     HomeRow {
         kind: BREAKDOWN,
         title: format!(
-            "Internal storage: {} used of {}",
+            "内部存储:{} / {} 已用",
             format_size(b.total - b.free),
             format_size(b.total)
         )
@@ -1188,10 +1188,10 @@ fn breakdown_row(report: &AppReport, space: DiskSpace) -> HomeRow {
         apps: share(b.apps, b.total),
         files: share(b.files, b.total),
         system: share(b.system, b.total),
-        apps_label: format!("Apps {}", format_size(b.apps)).into(),
+        apps_label: format!("应用 {}", format_size(b.apps)).into(),
         files_label: format!("Your files {}", format_size(b.files)).into(),
         system_label: format!("System & other {}", format_size(b.system)).into(),
-        free_label: format!("Free {}", format_size(b.free)).into(),
+        free_label: format!("释放 {}", format_size(b.free)).into(),
         ..Default::default()
     }
 }
@@ -1201,7 +1201,7 @@ fn chart_row(report: &AppReport) -> Option<HomeRow> {
     let chart = growth::chart(&report.storage)?;
     Some(HomeRow {
         kind: CHART,
-        title: "Storage over time".into(),
+        title: "随时间变化的存储".into(),
         subtitle: growth::storage_summary(&report.storage).into(),
         chart_used: chart.used.into(),
         chart_files: chart.files.into(),
@@ -1215,14 +1215,14 @@ fn chart_row(report: &AppReport) -> Option<HomeRow> {
 fn app_row(app: &AppUsage, largest: u64, report: &AppReport) -> HomeRow {
     let mut parts = Vec::new();
     if !app.system_image && !app.archived {
-        parts.push(format!("App {}", format_size(app.code_bytes)));
+        parts.push(format!("应用 {}", format_size(app.code_bytes)));
     }
     parts.push(format!(
-        "Data {}",
+        "数据 {}",
         format_size(app.data_bytes.saturating_sub(app.cache_bytes))
     ));
     if app.cache_bytes > 0 {
-        parts.push(format!("Cache {}", format_size(app.cache_bytes)));
+        parts.push(format!("缓存 {}", format_size(app.cache_bytes)));
     }
     let title = if app.label.is_empty() {
         &app.package
@@ -1256,14 +1256,14 @@ pub struct Sheet {
 
 fn source_phrase(app: &AppUsage) -> String {
     match Source::of(app) {
-        Source::Play => "the Play Store".into(),
+        Source::Play => "Play 商店".into(),
         Source::Store(name) => name.into(),
         Source::Downloaded => match &app.installer_label {
-            Some(via) => format!("a downloaded file (via {via})"),
-            None => "a downloaded file".into(),
+            Some(via) => format!("下载的文件(经由 {via})"),
+            None => "下载的文件".into(),
         },
-        Source::Preinstalled => "the phone's software".into(),
-        Source::Unknown => "an unknown source, probably a computer".into(),
+        Source::Preinstalled => "手机软件".into(),
+        Source::Unknown => "未知来源,可能是一台电脑".into(),
     }
 }
 
@@ -1280,7 +1280,7 @@ pub fn app_sheet(app: &AppUsage, report: &AppReport, abilities: Abilities) -> Sh
         ));
     } else {
         facts.push(format!(
-            "Uses {}: app {}, data {}, cache {}.",
+            "使用 {}:应用 {},数据 {},缓存 {}。",
             format_size(app.size()),
             format_size(if app.system_image { 0 } else { app.code_bytes }),
             format_size(app.data_bytes.saturating_sub(app.cache_bytes)),
@@ -1289,32 +1289,32 @@ pub fn app_sheet(app: &AppUsage, report: &AppReport, abilities: Abilities) -> Sh
     }
     if report.usage_known {
         facts.push(match app.last_opened {
-            Some(t) => format!("Last opened {} ({}).", ago(now, t), date(t)),
-            None if never_opened(app, now) == "never opened" => {
-                "Never opened since it was installed.".into()
+            Some(t) => format!("上次打开 {}({})。", ago(now, t), date(t)),
+            None if never_opened(app, now) == "从未打开" => {
+                "安装后从未打开。".into()
             }
-            None => "Not opened in the last 2 years, as far back as Android keeps track.".into(),
+            None => "据 Android 的记录,过去 2 年未打开。".into(),
         });
         facts.push(match app.screen_time {
             Some(secs) if secs > 0 => {
-                format!("On screen {} in the last month.", duration(secs))
+                format!("过去一个月在屏幕上出现 {}。", duration(secs))
             }
-            _ => "Not on screen in the last month.".into(),
+            _ => "过去一个月未在屏幕上出现。".into(),
         });
     }
     if source == Source::Preinstalled {
-        facts.push("Came with the phone.".into());
+        facts.push("随手机附带。".into());
     } else {
         facts.push(match app.installed_at {
-            Some(t) => format!("Installed {} from {}.", date(t), source_phrase(app)),
-            None => format!("Installed from {}.", source_phrase(app)),
+            Some(t) => format!("{} 安装自 {}。", date(t), source_phrase(app)),
+            None => format!("安装自 {}。", source_phrase(app)),
         });
     }
     let media = media_of(report, &app.package).filter(|m| m.bytes >= WORTH_SHOWING);
     if let Some(media) = media {
         facts.push(if media.in_app_data {
             format!(
-                "{} of its data is files in {}, which you can browse and delete.",
+                "它的数据中有 {} 是 {} 中的文件,你可以浏览和删除。",
                 format_size(media.bytes),
                 folder_name(&media.folder)
             )
@@ -1331,25 +1331,26 @@ pub fn app_sheet(app: &AppUsage, report: &AppReport, abilities: Abilities) -> Sh
         .growth
         .filter(|g| g.bytes.unsigned_abs() >= WORTH_SHOWING)
     {
-        let verb = if growth.bytes < 0 { "Shrank" } else { "Grew" };
+        let verb = if growth.bytes < 0 { "缩小" } else { "增长" };
         facts.push(format!(
-            "{verb} {} over the last {} days.",
-            format_size(growth.bytes.unsigned_abs()),
-            growth.days
+            "{} 天内{}了 {}。",
+            growth.days,
+            verb,
+            format_size(growth.bytes.unsigned_abs())
         ));
     }
     if let Some(category) = insights::category(app.category) {
-        facts.push(format!("Category: {category}."));
+        facts.push(format!("类别:{category}。"));
     }
     if let Some(reason) = app.protected.as_ref().filter(|_| !app.own) {
-        facts.push(format!("Works without being opened: it's {reason}."));
+        facts.push(format!("无需打开也在工作:{reason}。"));
     }
     facts.push(match source {
-        _ if app.own => "This is FreeSize.".into(),
-        Source::Play => "If you uninstall it, the Play Store has it.".into(),
-        Source::Store(name) => format!("If you uninstall it, {name} has it."),
-        Source::Downloaded | Source::Unknown => "No app store has it. Save its APK before \
-                                                 uninstalling if you might want it again."
+        _ if app.own => "这是 FreeSize。".into(),
+        Source::Play => "如果你卸载它,Play 商店会保留它。".into(),
+        Source::Store(name) => format!("如果你卸载它,{name} 会保留它。"),
+        Source::Downloaded | Source::Unknown => "没有应用商店提供它。如果以后可能还想用,\
+                                                 在卸载前保存它的 APK。"
             .into(),
         Source::Preinstalled => "Part of Android or the phone maker's software, so it can't \
                                  be uninstalled. Its info page can clear its cache, and \
@@ -1360,26 +1361,26 @@ pub fn app_sheet(app: &AppUsage, report: &AppReport, abilities: Abilities) -> Sh
     let mut actions = Vec::new();
     let removable = !app.system && !app.own;
     if removable && !source.reinstallable() && !app.archived && abilities.save_apk {
-        actions.push((sheet::SAVE_APK, "Save APK to Downloads".into(), true));
+        actions.push((sheet::SAVE_APK, "将 APK 保存到下载".into(), true));
     }
     if removable && abilities.uninstall {
-        actions.push((sheet::UNINSTALL, "Uninstall".into(), source.reinstallable()));
+        actions.push((sheet::UNINSTALL, "卸载".into(), source.reinstallable()));
     }
     if removable && abilities.archive && source == Source::Play && !app.archived {
-        actions.push((sheet::ARCHIVE, "Archive (keeps its data)".into(), false));
+        actions.push((sheet::ARCHIVE, "归档(保留数据)".into(), false));
     }
     if media.is_some() {
-        actions.push((sheet::BROWSE, "Browse its files".into(), false));
+        actions.push((sheet::BROWSE, "浏览它的文件".into(), false));
     }
     if source.reinstallable() {
         actions.push((sheet::STORE, format!("Open in {}", source.tag()), false));
     }
     actions.push((
         sheet::APP_INFO,
-        "App info: clear cache or data".into(),
+        "应用信息:清除缓存或数据".into(),
         false,
     ));
-    actions.push((sheet::CLOSE, "Close".into(), false));
+    actions.push((sheet::CLOSE, "关闭".into(), false));
 
     Sheet {
         title: if app.label.is_empty() {
@@ -1390,7 +1391,7 @@ pub fn app_sheet(app: &AppUsage, report: &AppReport, abilities: Abilities) -> Sh
         subtitle: if app.version.is_empty() {
             app.package.clone()
         } else {
-            format!("{} · version {}", app.package, app.version)
+            format!("{} · 版本 {}", app.package, app.version)
         },
         facts,
         note: insights::tip(&app.package).unwrap_or_default().into(),
@@ -1404,7 +1405,7 @@ pub fn removed_sheet(entry: &Entry, now: u64) -> Sheet {
     let mut facts = Vec::new();
     if let Some(t) = entry.removed_at {
         facts.push(format!(
-            "Removed {}: FreeSize noticed it was gone on {}.",
+            "已移除 {}:FreeSize 于 {} 发现它消失了。",
             ago(now, t),
             date(t)
         ));
@@ -1412,15 +1413,15 @@ pub fn removed_sheet(entry: &Entry, now: u64) -> Sheet {
     let version = if entry.version.is_empty() {
         String::new()
     } else {
-        format!(", version {}", entry.version)
+        format!(",版本 {}", entry.version)
     };
     facts.push(format!(
-        "Used {} when last seen{version}.",
+        "上次见到时已用 {}{version}。",
         format_size(entry.size)
     ));
     if let Some(t) = entry.installed_at {
         facts.push(format!(
-            "Installed {} from {}.",
+            "{} 安装自 {}。",
             date(t),
             source_phrase(&app)
         ));
@@ -1428,7 +1429,7 @@ pub fn removed_sheet(entry: &Entry, now: u64) -> Sheet {
     let mut actions = Vec::new();
     if source.reinstallable() {
         facts.push(format!(
-            "{} should still have it, unless its developer took it down.",
+            "{} 应该仍保有它,除非其开发者已下架。",
             capitalized(&source_phrase(&app))
         ));
         actions.push((sheet::STORE, format!("Open in {}", source.tag()), true));
@@ -1438,10 +1439,10 @@ pub fn removed_sheet(entry: &Entry, now: u64) -> Sheet {
              Download/FreeSize if you saved it there."
                 .into(),
         );
-        actions.push((sheet::SEARCH_STORE, "Search the Play Store".into(), false));
+        actions.push((sheet::SEARCH_STORE, "在 Play 商店中搜索".into(), false));
     }
-    actions.push((sheet::FORGET, "Remove from this list".into(), false));
-    actions.push((sheet::CLOSE, "Close".into(), false));
+    actions.push((sheet::FORGET, "从此列表移除".into(), false));
+    actions.push((sheet::CLOSE, "关闭".into(), false));
     Sheet {
         title: if entry.label.is_empty() {
             entry.package.clone()
@@ -1569,10 +1570,10 @@ mod tests {
         assert_eq!(apps.len(), 2);
         assert_eq!(apps[0].key, "big.app");
         assert_eq!(apps[0].subtitle, "App 100 B · Data 600 B · Cache 300 B");
-        assert_eq!(apps[0].tags, "Play Store · opened yesterday");
+        assert_eq!(apps[0].tags, "Play Store · 打开于昨天");
         assert!(!apps[0].warn);
         assert_eq!(apps[0].fraction, 1.0);
-        assert_eq!(apps[1].tags, "Downloaded file · opened 13 months ago");
+        assert_eq!(apps[1].tags, "下载的文件 · 打开于 13 个月前");
         assert!(apps[1].warn);
     }
 
@@ -1593,21 +1594,21 @@ mod tests {
             groups,
             [
                 (
-                    "All apps".into(),
+                    "全部应用".into(),
                     "2 apps · 1.01 KB".into(),
                     "view:all".into()
                 ),
                 (
-                    "Not opened in 3 months".into(),
+                    "3 个月未打开".into(),
                     "1 app · 30 B".into(),
                     "view:unused".into()
                 ),
                 (
-                    "Not from an app store".into(),
+                    "非应用商店安装".into(),
                     "1 app · 30 B".into(),
                     "view:not-from-store".into()
                 ),
-                ("Removed apps".into(), "1 app".into(), "view:removed".into()),
+                ("已移除的应用".into(), "1 app".into(), "view:removed".into()),
             ]
         );
         // The apps are on the groups' pages, not under the groups.
@@ -1615,9 +1616,9 @@ mod tests {
 
         let unused = rows(&AppsState::Ready(report()), page(View::Unused));
         assert_eq!(unused[0].kind, PAGE);
-        assert_eq!(unused[0].title, "Not opened in 3 months");
+        assert_eq!(unused[0].title, "3 个月未打开");
         assert_eq!(unused[0].detail, "1 app · 30 B");
-        assert_eq!(unused[0].action, "Bubbles");
+        assert_eq!(unused[0].action, "气泡图");
         assert!(of_kind(&unused, GROUP).is_empty());
         assert!(of_kind(&unused, DRIVE).is_empty());
         let apps = of_kind(&unused, APP);
@@ -1629,7 +1630,7 @@ mod tests {
     fn a_page_needs_the_apps_measured() {
         let rows = rows(&AppsState::Loading, page(View::Cache));
         assert!(of_kind(&rows, PAGE).is_empty());
-        assert_eq!(of_kind(&rows, NOTICE)[0].title, "Measuring apps…");
+        assert_eq!(of_kind(&rows, NOTICE)[0].title, "正在测量应用…");
     }
 
     #[test]
@@ -1640,7 +1641,7 @@ mod tests {
         let apps = of_kind(&rows, APP);
         assert_eq!(apps.len(), 1);
         assert_eq!(apps[0].key, "removed:gone.app");
-        assert_eq!(apps[0].subtitle, "Removed 10 days ago · was 2.00 KB");
+        assert_eq!(apps[0].subtitle, "已移除 10 天前 · 原先为 2.00 KB");
     }
 
     #[test]
@@ -1648,7 +1649,7 @@ mod tests {
         const MB: u64 = 1024 * 1024;
         let mut report = report();
         let rows_now = rows(&AppsState::Ready(report.clone()), clean());
-        assert!(!rows_now.iter().any(|r| r.title.starts_with("App caches")));
+        assert!(!rows_now.iter().any(|r| r.title.starts_with("应用缓存")));
         report.apps[0].cache_bytes = 100 * MB;
         report.apps[0].data_bytes = 200 * MB;
         // All of it private: Android's cleaner can't reach it, so the card
@@ -1671,7 +1672,7 @@ mod tests {
         old.abilities.shared_cache_known = false;
         let rows_now = rows(&AppsState::Ready(report.clone()), old);
         let card = rows_now.iter().find(|r| r.key == CLEAR_CACHE).unwrap();
-        assert_eq!(card.action, "Clear shared cache");
+        assert_eq!(card.action, "清除共享缓存");
         assert!(card.subtitle.contains("usually small"));
         let mut no_access = clean();
         no_access.storage_access = false;
@@ -1714,9 +1715,9 @@ mod tests {
         assert!(
             facts
                 .iter()
-                .any(|f| f.starts_with("Last opened 13 months ago"))
+                .any(|f| f.starts_with("上次打开 13 个月前"))
         );
-        assert!(facts.iter().any(|f| f.starts_with("No app store has it")));
+        assert!(facts.iter().any(|f| f.starts_with("没有应用商店提供它")));
     }
 
     fn junk(kind: JunkKind, bytes: u64, names: &[&str]) -> Junk {
@@ -1766,7 +1767,7 @@ mod tests {
             chat.subtitle
                 .contains("saved by Telegram (400 MB) and WhatsApp (200 MB).")
         );
-        assert_eq!(chat.action, "Review");
+        assert_eq!(chat.action, "审查");
 
         let sheet = review_sheet(&report.reviews[1], &["a", "b", "c", "d"]);
         assert_eq!(sheet.subtitle, "600 MB in 4,500 files");
@@ -1782,7 +1783,7 @@ mod tests {
                 "Telegram · Movies/Telegram · 300 MB",
                 "WhatsApp · WhatsApp/Media · 200 MB",
                 "Telegram · Pictures/Telegram · 100 MB",
-                "Close"
+                "关闭"
             ]
         );
         assert_eq!(sheet.actions[0].0, "a");
@@ -1819,7 +1820,7 @@ mod tests {
         let titles: Vec<&str> = findings.iter().map(|f| f.rule.title).collect();
         assert_eq!(
             titles,
-            ["Thumbnail cache", "Trash", "Leftovers of removed apps"]
+            ["缩略图缓存", "回收站", "已移除应用的残留"]
         );
         assert!(findings[0].ticked() && !findings[1].ticked() && !findings[2].ticked());
         assert_eq!(
@@ -1885,7 +1886,7 @@ mod tests {
         report.apps[1].cache_bytes = 40 * MB;
         report.apps[1].data_bytes = 60 * MB;
         let home = rows(&AppsState::Ready(report.clone()), page(View::Cache));
-        assert_eq!(home[0].title, "Biggest caches");
+        assert_eq!(home[0].title, "最大的缓存");
         assert_eq!(home[0].detail, "2 apps · 340 MB");
         let apps = of_kind(&home, APP);
         assert_eq!(apps[0].detail, "300 MB");
@@ -1896,7 +1897,7 @@ mod tests {
         let home = rows(&AppsState::Ready(report), cleared);
         let card = home
             .iter()
-            .find(|r| r.title.starts_with("App caches"))
+            .find(|r| r.title.starts_with("应用缓存"))
             .unwrap();
         assert!(
             card.subtitle
@@ -1953,6 +1954,6 @@ mod tests {
         let sheet = removed_sheet(&report().removed[0], NOW);
         assert_eq!(sheet.actions[0].0, sheet::STORE);
         assert_eq!(sheet.actions[0].1, "Open in Play Store");
-        assert!(sheet.facts[0].starts_with("Removed 10 days ago"));
+        assert!(sheet.facts[0].starts_with("已移除 10 天前"));
     }
 }

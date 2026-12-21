@@ -19,11 +19,11 @@ use crate::insights::date;
 
 /// The tabs, as the page's drop-down shows them.
 pub const TABS: [&str; 5] = [
-    "Photos",
-    "Documents",
-    "Videos",
-    "Worth a look",
-    "Everything else",
+    "照片",
+    "文档",
+    "视频",
+    "值得查看",
+    "其他一切",
 ];
 pub const PHOTOS: usize = 0;
 const IMPORTANT: usize = 3;
@@ -253,7 +253,7 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
     let mut action = String::new();
     let mut picks = Vec::new();
     match &review.copies {
-        None => action = "Compare with my current files".into(),
+        None => action = "与我当前的文件比较".into(),
         Some(_) if !review.compared_any => blurb.push_str(
             "\n\nNone of these files is anywhere else in this scan. To compare with more, scan \
              a bigger folder, such as the whole drive, and review this folder there.",
@@ -272,7 +272,7 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
                 format_count(shown.len() as u64),
                 kept.len() * 100 / shown.len().max(1),
                 most_in(tree, root_path, &kept, copies)
-                    .map(|p| format!(", most in {p}"))
+                    .map(|p| format!(",主要在 {p}"))
                     .unwrap_or_default()
             ));
             picks = kept;
@@ -282,11 +282,11 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
     // Looked inside.
     let mut action2 = String::new();
     match words {
-        None => action2 = "Look inside files".into(),
+        None => action2 = "查看文件内容".into(),
         Some(found) => {
             let listed = review.looked_for.join(", ");
             blurb.push_str(&if found.is_empty() {
-                format!("\n\nLooked inside for {listed}: no file here contains any of them.")
+                format!("\n\n已查找 {listed}:此处没有文件包含它们。")
             } else {
                 format!(
                     "\n\nLooked inside for {listed}: {} {} some of them, listed under Worth a \
@@ -320,7 +320,7 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
         for (place, ids) in by_folder {
             let bytes: u64 = ids.iter().map(|&id| size(id)).sum();
             rows.push(group(format!(
-                "{place} · {} photo{}, {}",
+                "{place} · {} 张照片{},{}",
                 format_count(ids.len() as u64),
                 if ids.len() == 1 { "" } else { "s" },
                 format_size(bytes)
@@ -336,14 +336,14 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
                     has_image: image.is_some(),
                     image: image.unwrap_or_default(),
                     checkable: true,
-                    badge: if only_here(id) { "Only here" } else { "" }.into(),
+                    badge: if only_here(id) { "仅此处" } else { "" }.into(),
                     ..Default::default()
                 }
             }));
         }
         if ordered.len() > MAX_PHOTOS {
             rows.push(group(format!(
-                "… and {} more photos; Largest files lists them all",
+                "…… 还有 {} 张照片;“最大的文件”会列出全部",
                 format_count((ordered.len() - MAX_PHOTOS) as u64)
             )));
         }
@@ -351,7 +351,7 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
         let row = |id: NodeId, extra: &str| {
             let node = tree.node(id);
             let mut subtitle = format!(
-                "{} · changed {}",
+                "{} · 变化于 {}",
                 place(tree, root_path, node.parent),
                 date(node.modified.max(0) as u64)
             );
@@ -365,7 +365,7 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
                 subtitle: subtitle.into(),
                 detail: format_size(size(id)).into(),
                 checkable: true,
-                badge: if only_here(id) { "Only here" } else { "" }.into(),
+                badge: if only_here(id) { "仅此处" } else { "" }.into(),
                 warn: only_here(id),
                 ..Default::default()
             }
@@ -373,7 +373,7 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
         let words_of = |id: NodeId| {
             words
                 .and_then(|w| w.get(&id))
-                .map(|found| format!("contains {}", found.join(", ")))
+                .map(|found| format!("包含 {}", found.join(", ")))
                 .unwrap_or_default()
         };
         if tab == IMPORTANT {
@@ -381,10 +381,10 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
             let mut groups: Vec<(String, Vec<NodeId>)> = Vec::new();
             for &id in &shown {
                 let why = if words.is_some_and(|w| w.contains_key(&id)) {
-                    "Contain words you look for"
+                    "包含你查找的词语"
                 } else {
                     sorting::important(&tree.name(id), &tree.path(id).to_string_lossy())
-                        .unwrap_or("Other")
+                        .unwrap_or("其他")
                 };
                 match groups.iter_mut().find(|(w, _)| w == why) {
                     Some((_, ids)) => ids.push(id),
@@ -407,25 +407,25 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
         }
         if shown.len() > MAX_ROWS {
             rows.push(group(format!(
-                "… and {} more, smaller ones",
+                "…… 还有 {} 个,更小的那些",
                 format_count((shown.len() - MAX_ROWS) as u64)
             )));
         }
     }
     if shown.is_empty() {
-        rows.push(group(format!("No {} here.", TABS[tab].to_lowercase())));
+        rows.push(group(format!("此处没有{}。", TABS[tab].to_lowercase())));
     }
 
     Section {
         key: REVIEW,
-        title: format!("Review: {name}"),
+        title: format!("审查:{name}"),
         blurb,
         note: format!("{}, {}", files_word(all.len() as u64), format_size(total)),
         action,
         action2,
         rows,
         picks,
-        pick_label: "Select the ones kept elsewhere",
+        pick_label: "选择已在别处保留的项目",
         filters,
         filter_index: Some(tab),
         ..Default::default()
@@ -436,34 +436,34 @@ pub fn section(tree: &Tree, mode: SizeMode, review: &Review, root_path: &Path) -
 pub fn show_running(section: &mut Section, running: Running) {
     if let Some((done, of)) = running.copies {
         section.blurb.push_str(&format!(
-            "\n\nComparing with your other files: {} of {}…",
+            "\n\n正在与你的其他文件比较:{} / {}…",
             format_count(done),
             format_count(of)
         ));
-        section.action = "Stop comparing".into();
+        section.action = "停止比较".into();
     }
     if let Some((done, of)) = running.words {
         section.blurb.push_str(&format!(
-            "\n\nLooking inside files: {} of {}…",
+            "\n\n正在查看文件内容:{} / {}…",
             format_count(done),
             format_count(of)
         ));
-        section.action2 = "Stop looking".into();
+        section.action2 = "停止查找".into();
     }
 }
 
 /// The order of the Worth a look groups.
 fn order(why: &str) -> usize {
     [
-        "Contain words you look for",
-        "Password vault",
-        "Key or certificate",
-        "Crypto wallet",
-        "Tax or accounting",
-        "Email",
-        "Document",
-        "Spreadsheet",
-        "Camera photo",
+        "包含你查找的词语",
+        "密码库",
+        "密钥或证书",
+        "加密钱包",
+        "税务或会计",
+        "电子邮件",
+        "文档",
+        "电子表格",
+        "相机照片",
     ]
     .iter()
     .position(|w| *w == why)
@@ -500,9 +500,9 @@ fn group(title: String) -> CleanRow {
 
 fn files_word(n: u64) -> String {
     if n == 1 {
-        "1 file".into()
+        "1 个文件".into()
     } else {
-        format!("{} files", format_count(n))
+        format!("{} 个文件", format_count(n))
     }
 }
 
@@ -548,7 +548,7 @@ mod tests {
             .unwrap()
             .tree;
         let root_path = tree.path(tree.root());
-        let backup = freesize_core::snapshot::find(&tree, "Backup").unwrap();
+        let backup = freesize_core::snapshot::find(&tree, "备份").unwrap();
         let mode = SizeMode::Logical;
         let mut review = Review::new(backup);
 
@@ -557,8 +557,8 @@ mod tests {
         assert_eq!(page.filter_index, Some(PHOTOS));
         assert!(page.filters[0].1.starts_with("Photos · 2 files"));
         assert!(page.filters[3].1.starts_with("Worth a look · 4 files"));
-        assert_eq!(page.action, "Compare with my current files");
-        assert_eq!(page.action2, "Look inside files");
+        assert_eq!(page.action, "与我当前的文件比较");
+        assert_eq!(page.action2, "查看文件内容");
         // A group per folder, then its photos.
         assert_eq!(page.rows[0].kind, GROUP);
         assert!(
@@ -596,7 +596,7 @@ mod tests {
                 .contains("Looked inside for passport: 1 file contains some of them")
         );
         let badges: Vec<_> = page.rows.iter().map(|r| r.badge.to_string()).collect();
-        assert_eq!(badges, ["", "", "Only here"]);
+        assert_eq!(badges, ["", "", "仅此处"]);
         assert_eq!(page.picks.len(), 1);
 
         review.tab = IMPORTANT;
